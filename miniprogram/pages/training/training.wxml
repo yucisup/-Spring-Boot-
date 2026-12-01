@@ -1,0 +1,69 @@
+<view class="training-page">
+  <!-- 视频区 -->
+  <view class="video-box">
+    <block wx:if="{{videoLoading}}">
+      <view class="video-placeholder">视频加载中...</view>
+    </block>
+    <block wx:elif="{{videoUrl}}">
+      <video
+        class="video"
+        src="{{videoUrl}}"
+        controls
+        autoplay="{{false}}"
+        object-fit="contain"
+        binderror="onVideoError"
+      ></video>
+    </block>
+    <block wx:else>
+      <view class="video-placeholder">
+        <text class="placeholder-icon">{{noVideo ? '🎬' : '⏳'}}</text>
+        <text>{{noVideo ? '暂无演示视频' : '加载中...'}}</text>
+      </view>
+    </block>
+  </view>
+
+  <!-- 动作信息 -->
+  <view class="card">
+    <view class="action-title">{{action.name || '训练动作'}}</view>
+    <view class="action-tags" wx:if="{{action}}">
+      <text class="meta-item" wx:if="{{action.bodyPart}}">{{action.bodyPart}}</text>
+      <text class="meta-item" wx:if="{{action.difficulty}}">难度 {{action.difficulty}}/5</text>
+      <text class="meta-item" wx:if="{{action.durationMin}}">建议 {{action.durationMin}} 分钟</text>
+    </view>
+  </view>
+
+  <!-- 组次时长 -->
+  <view class="card">
+    <view class="card-title">训练方案</view>
+    <view class="plan-grid">
+      <view class="plan-cell">
+        <view class="cell-value">{{sets}}</view>
+        <view class="cell-label">组数</view>
+      </view>
+      <view class="plan-cell">
+        <view class="cell-value">{{reps}}</view>
+        <view class="cell-label">每组次数</view>
+      </view>
+      <view class="plan-cell">
+        <view class="cell-value">{{durationMin || '--'}}</view>
+        <view class="cell-label">时长(分)</view>
+      </view>
+      <view class="plan-cell">
+        <view class="cell-value">{{holdSeconds || '--'}}</view>
+        <view class="cell-label">保持(秒)</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 动作要领 -->
+  <view class="card">
+    <view class="card-title">动作要领</view>
+    <view class="desc" wx:if="{{action.description}}">{{action.description}}</view>
+    <view class="desc text-muted" wx:else>请根据治疗师指导，注意动作幅度与呼吸节奏，循序渐进。</view>
+  </view>
+
+  <!-- 底部打卡按钮 -->
+  <view class="bottom-bar">
+    <button class="btn-primary" bindtap="goCheckin">完成训练，去打卡</button>
+  </view>
+</view>

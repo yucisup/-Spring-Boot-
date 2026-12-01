@@ -1,0 +1,89 @@
+<view class="checkin-page">
+  <!-- 动作名 -->
+  <view class="card action-card" wx:if="{{actionName}}">
+    <view class="action-name">{{actionName}}</view>
+    <view class="action-sub">完成训练后填写反馈</view>
+  </view>
+
+  <!-- 完成度 -->
+  <view class="card">
+    <view class="form-item">
+      <view class="form-label">完成度 <text class="text-primary">{{completion}}%</text></view>
+      <slider
+        min="0" max="100" step="5"
+        value="{{completion}}"
+        activeColor="#12B886"
+        block-size="24"
+        bindchange="onCompletionChange"
+      />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">实际训练时长（分钟）<text class="required">*</text></text>
+      <input
+        class="input"
+        type="number"
+        placeholder="例如 10"
+        placeholder-class="placeholder"
+        value="{{durationMin}}"
+        bindinput="onDurationInput"
+      />
+    </view>
+  </view>
+
+  <!-- 疼痛反馈 -->
+  <view class="card">
+    <view class="card-title">疼痛反馈（VAS 视觉模拟评分）</view>
+    <view class="form-item">
+      <view class="form-label">疼痛程度：<text class="{{painLevel >= 4 ? 'text-danger' : 'text-primary'}}">{{painLevel}}</text> / 10</view>
+      <slider
+        min="0" max="10" step="1"
+        value="{{painLevel}}"
+        activeColor="{{painLevel >= 4 ? '#EF4444' : '#12B886'}}"
+        block-size="24"
+        bindchange="onPainLevelChange"
+      />
+      <view class="pain-scale">
+        <text>0 无痛</text>
+        <text>10 剧痛</text>
+      </view>
+      <view class="pain-tip" wx:if="{{painLevel >= 4}}">⚠️ 疼痛评分较高，系统将记录并可能触发预警</view>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">疼痛部位</text>
+      <input
+        class="input"
+        placeholder="例如 膝关节 / 肩部"
+        placeholder-class="placeholder"
+        value="{{painLocation}}"
+        bindinput="onLocationInput"
+      />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">疼痛类型</text>
+      <picker mode="selector" range="{{painTypes}}" value="{{painTypeIndex}}" bindchange="onPainTypeChange">
+        <view class="picker-box">{{painTypes[painTypeIndex]}}<text class="picker-arrow">▾</text></view>
+      </picker>
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">备注</text>
+      <textarea
+        class="textarea"
+        placeholder="训练感受、不适说明等（选填）"
+        placeholder-class="placeholder"
+        value="{{note}}"
+        bindinput="onNoteInput"
+        maxlength="200"
+      />
+    </view>
+  </view>
+
+  <view class="bottom-bar">
+    <button class="btn-primary" disabled="{{submitting}}" bindtap="submit">
+      {{submitting ? '提交中...' : '提交打卡'}}
+    </button>
+  </view>
+</view>

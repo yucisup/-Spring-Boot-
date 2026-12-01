@@ -1,0 +1,56 @@
+.checkin-page {
+  padding: 20rpx 0 160rpx;
+}
+
+.action-card {
+  background: linear-gradient(135deg, #12B886 0%, #0EA47A 100%);
+  color: #FFFFFF;
+}
+.action-name {
+  font-size: 34rpx;
+  font-weight: 700;
+}
+.action-sub {
+  font-size: 24rpx;
+  opacity: 0.9;
+  margin-top: 8rpx;
+}
+
+.pain-scale {
+  display: flex;
+  justify-content: space-between;
+  font-size: 22rpx;
+  color: #8A94A6;
+  margin-top: 4rpx;
+}
+.pain-tip {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #EF4444;
+  background: #FDEBEB;
+  padding: 12rpx 20rpx;
+  border-radius: 12rpx;
+}
+
+.picker-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.picker-arrow {
+  color: #8A94A6;
+  font-size: 24rpx;
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20rpx 40rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: #FFFFFF;
+  box-shadow: 0 -4rpx 20rpx rgba(31, 41, 55, 0.08);
+}
+.bottom-bar .btn-primary {
+  width: 100%;
+}

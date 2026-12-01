@@ -1,0 +1,49 @@
+.reassessment-page {
+  padding: 20rpx 0 40rpx;
+}
+
+.record-card { margin-top: 16rpx; }
+.record-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.record-scale {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #111827;
+  flex: 1;
+  margin-right: 16rpx;
+}
+.record-score {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #12B886;
+}
+.record-meta {
+  display: flex;
+  gap: 12rpx;
+  flex-wrap: wrap;
+  margin-top: 16rpx;
+}
+.meta-item {
+  font-size: 24rpx;
+  color: #6B7280;
+  background: #F5F7FA;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+}
+.record-conclusion {
+  margin-top: 16rpx;
+}
+.conclusion-tag {
+  font-size: 24rpx;
+  padding: 6rpx 20rpx;
+  border-radius: 999rpx;
+  display: inline-block;
+}
+
+.footer-btn {
+  margin: 40rpx 24rpx;
+}
+.footer-btn .btn-primary { width: 100%; }

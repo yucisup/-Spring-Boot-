@@ -1,0 +1,260 @@
+<view class="detail-page">
+  <block wx:if="{{loading}}">
+    <view class="empty">加载中...</view>
+  </block>
+  <block wx:else>
+    <!-- 计划概要 -->
+    <view class="card">
+      <view class="plan-head">
+        <view class="plan-name">{{plan.name}}</view>
+        <view class="tag {{plan.status === 'ACTIVE' ? 'tag-green' : plan.status === 'COMPLETED' ? 'tag-blue' : 'tag-gray'}}">
+          {{statusText[plan.status] || plan.status}}
+        </view>
+      </view>
+      <view class="plan-info">
+        <text class="info-item">第 {{plan.stage}} 阶段</text>
+        <text class="info-item">每周 {{plan.frequencyPerWeek}} 次</text>
+        <text class="info-item" wx:if="{{plan.startDate}}">{{plan.startDate}} ~ {{plan.endDate}}</text>
+        <text class="info-item" wx:if="{{isManager && plan.patientName}}">患者：{{plan.patientName}}</text>
+      </view>
+      <view class="plan-remark" wx:if="{{plan.remark}}">{{plan.remark}}</view>
+
+      <!-- 治疗师/管理员: 计划维护 -->
+      <view class="plan-actions" wx:if="{{isManager}}">
+        <button class="btn-mini" bindtap="openPlanEditor">✎ 编辑计划</button>
+        <button class="btn-mini" bindtap="openSchedule">📅 生成排期</button>
+      </view>
+    </view>
+
+    <!-- 明细动作 -->
+    <view class="section-title">
+      <text class="flex-1">计划明细动作</text>
+      <text class="add-entry" wx:if="{{canAdjust}}" bindtap="openAdd">
+        {{isManager ? '＋ 添加动作' : '＋ 自选动作'}}
+      </text>
+    </view>
+    <block wx:if="{{details.length === 0}}">
+      <view class="card empty">暂无动作明细{{canAdjust ? '，点击右上角自助添加' : ''}}</view>
+    </block>
+    <block wx:else>
+      <view class="card detail-card" wx:for="{{details}}" wx:key="id">
+        <view class="detail-head">
+          <view class="detail-index">{{index + 1}}</view>
+          <view class="detail-name flex-1">{{item.actionName}}</view>
+          <view class="tag {{item.isSelf ? 'tag-orange' : 'tag-gray'}}">{{item.isSelf ? '患者自选' : '治疗师制定'}}</view>
+        </view>
+        <view class="detail-tags">
+          <text class="meta-item" wx:if="{{item.sets}}">{{item.sets}} 组 × {{item.reps}} 次</text>
+          <text class="meta-item" wx:if="{{item.durationMin}}">时长 {{item.durationMin}} 分钟</text>
+          <text class="meta-item" wx:if="{{item.holdSeconds}}">保持 {{item.holdSeconds}}s</text>
+          <text class="meta-item" wx:if="{{item.equipmentName}}">器械：{{item.equipmentName}}</text>
+          <text class="meta-item" wx:if="{{item.bodyPart}}">{{item.bodyPart}}</text>
+        </view>
+        <view class="detail-desc" wx:if="{{item.description}}">{{item.description}}</view>
+        <view class="detail-remark" wx:if="{{item.remark}}">备注：{{item.remark}}</view>
+        <view class="detail-actions">
+          <block wx:if="{{item.editable}}">
+            <button class="btn-mini btn-mini-danger" bindtap="removeDetail" data-id="{{item.id}}">删除</button>
+            <button class="btn-mini" bindtap="openEdit" data-id="{{item.id}}">调整</button>
+          </block>
+          <button class="btn-ghost" wx:if="{{item.actionId}}" bindtap="goTraining" data-id="{{item.id}}">▶ 观看跟练</button>
+        </view>
+      </view>
+    </block>
+
+    <view class="tip-card" wx:if="{{isManager}}">
+      <text class="tip-text">💡 治疗师可直接在小程序内修改计划名称、阶段、频次、起止日期与状态，改动会实时同步到管理端与患者的训练任务。</text>
+    </view>
+    <view class="tip-card" wx:elif="{{canAdjust}}">
+      <text class="tip-text">💡 可根据自身体感添加适合自己的跟练动作，治疗师在管理端可同步查看与调整。</text>
+    </view>
+  </block>
+
+  <!-- 统一弹层: 跟练动作 / 编辑计划 / 生成排期 -->
+  <view class="modal-mask" wx:if="{{modalVisible}}" catchtouchmove="noop">
+    <view class="modal">
+      <view class="modal-head">
+        <text class="modal-title">{{modalTitle}}</text>
+        <text class="modal-close" bindtap="closeModal">✕</text>
+      </view>
+
+      <scroll-view scroll-y class="modal-body">
+        <!-- ============ 编辑计划 ============ -->
+        <block wx:if="{{modalType === 'plan'}}">
+          <view class="form-item">
+            <text class="form-label">计划名称<text class="required">*</text></text>
+            <input
+              class="input"
+              placeholder="如：张患者-下肢康复-第一阶段"
+              placeholder-class="placeholder"
+              value="{{planForm.name}}"
+              data-field="name"
+              bindinput="onPlanInput"
+              maxlength="100"
+            />
+          </view>
+          <view class="form-row">
+            <view class="form-row-item">
+              <text class="form-label">治疗阶段</text>
+              <input class="input" type="number" value="{{planForm.stage}}" data-field="stage" bindinput="onPlanInput" />
+            </view>
+            <view class="form-row-item">
+              <text class="form-label">每周频次</text>
+              <input class="input" type="number" value="{{planForm.frequencyPerWeek}}" data-field="frequencyPerWeek" bindinput="onPlanInput" />
+            </view>
+          </view>
+          <view class="form-row">
+            <view class="form-row-item">
+              <text class="form-label">开始日期</text>
+              <picker mode="date" value="{{planForm.startDate}}" data-field="startDate" bindchange="onPlanDateChange">
+                <view class="picker-box">
+                  {{planForm.startDate || '请选择'}}<text class="picker-arrow">▾</text>
+                </view>
+              </picker>
+            </view>
+            <view class="form-row-item">
+              <text class="form-label">结束日期</text>
+              <picker mode="date" value="{{planForm.endDate}}" data-field="endDate" bindchange="onPlanDateChange">
+                <view class="picker-box">
+                  {{planForm.endDate || '请选择'}}<text class="picker-arrow">▾</text>
+                </view>
+              </picker>
+            </view>
+          </view>
+          <view class="form-item">
+            <text class="form-label">计划状态</text>
+            <picker mode="selector" range="{{statusLabels}}" value="{{statusIndex}}" bindchange="onPlanStatusChange">
+              <view class="picker-box">
+                {{statusLabels[statusIndex]}}<text class="picker-arrow">▾</text>
+              </view>
+            </picker>
+          </view>
+          <view class="form-item">
+            <text class="form-label">备注</text>
+            <textarea
+              class="textarea"
+              placeholder="训练注意事项、禁忌提示等（选填）"
+              placeholder-class="placeholder"
+              value="{{planForm.remark}}"
+              data-field="remark"
+              bindinput="onPlanInput"
+              maxlength="200"
+            />
+          </view>
+          <view class="modal-hint">修改频次或起止日期后，如需重排训练任务，请使用「生成排期」按新日期重新生成。</view>
+        </block>
+
+        <!-- ============ 生成排期 ============ -->
+        <block wx:elif="{{modalType === 'schedule'}}">
+          <view class="modal-hint">
+            将按计划频次（每周 {{plan.frequencyPerWeek}} 次）在所选区间内为每个动作生成每日训练任务；该计划的历史排期会被重新生成。
+          </view>
+          <view class="form-item">
+            <text class="form-label">开始日期</text>
+            <picker mode="date" value="{{scheduleForm.startDate}}" data-field="startDate" bindchange="onScheduleDateChange">
+              <view class="picker-box">{{scheduleForm.startDate || '请选择'}}<text class="picker-arrow">▾</text></view>
+            </picker>
+          </view>
+          <view class="form-item">
+            <text class="form-label">结束日期</text>
+            <picker mode="date" value="{{scheduleForm.endDate}}" data-field="endDate" bindchange="onScheduleDateChange">
+              <view class="picker-box">{{scheduleForm.endDate || '请选择'}}<text class="picker-arrow">▾</text></view>
+            </picker>
+          </view>
+        </block>
+
+        <!-- ============ 跟练动作 ============ -->
+        <block wx:else>
+          <block wx:if="{{step === 'pick'}}">
+            <input
+              class="input"
+              placeholder="搜索动作名称 / 训练部位"
+              placeholder-class="placeholder"
+              value="{{keyword}}"
+              bindinput="onKeywordInput"
+            />
+            <view wx:if="{{actionLoading}}" class="empty">动作库加载中...</view>
+            <view wx:elif="{{filteredActions.length === 0}}" class="empty">没有匹配的动作</view>
+            <block wx:else>
+              <view
+                class="action-item {{item.used ? 'action-item-used' : ''}}"
+                wx:for="{{filteredActions}}"
+                wx:key="id"
+                data-id="{{item.id}}"
+                bindtap="pickAction"
+              >
+                <view class="action-item-main">
+                  <view class="action-item-name">
+                    {{item.name}}
+                    <text class="tag tag-gray" wx:if="{{item.used}}">已在计划中</text>
+                  </view>
+                  <view class="action-item-desc">
+                    <text wx:if="{{item.bodyPart}}">{{item.bodyPart}}</text>
+                    <text wx:if="{{item.difficulty}}"> · 难度 {{item.difficulty}}</text>
+                    <text wx:if="{{item.description}}"> · {{item.description}}</text>
+                  </view>
+                </view>
+                <text class="action-item-arrow">›</text>
+              </view>
+            </block>
+          </block>
+
+          <block wx:else>
+            <view class="picked-card">
+              <view class="picked-name">{{pickedAction.name}}</view>
+              <view class="picked-desc" wx:if="{{pickedAction.description}}">{{pickedAction.description}}</view>
+            </view>
+
+            <view class="form-row">
+              <view class="form-row-item">
+                <text class="form-label">组数</text>
+                <input class="input" type="number" value="{{form.sets}}" data-field="sets" bindinput="onFormInput" />
+              </view>
+              <view class="form-row-item">
+                <text class="form-label">每组次数</text>
+                <input class="input" type="number" value="{{form.reps}}" data-field="reps" bindinput="onFormInput" />
+              </view>
+            </view>
+            <view class="form-row">
+              <view class="form-row-item">
+                <text class="form-label">时长(分钟)</text>
+                <input class="input" type="number" value="{{form.durationMin}}" data-field="durationMin" bindinput="onFormInput" />
+              </view>
+              <view class="form-row-item">
+                <text class="form-label">保持(秒)</text>
+                <input class="input" type="number" value="{{form.holdSeconds}}" data-field="holdSeconds" bindinput="onFormInput" />
+              </view>
+            </view>
+
+            <view class="form-item">
+              <text class="form-label">备注</text>
+              <textarea
+                class="textarea"
+                placeholder="自我感受、注意事项（选填）"
+                placeholder-class="placeholder"
+                value="{{form.remark}}"
+                bindinput="onRemarkInput"
+                maxlength="100"
+              />
+            </view>
+          </block>
+        </block>
+      </scroll-view>
+
+      <view class="modal-foot">
+        <button class="btn-plain" bindtap="closeModal">取消</button>
+
+        <block wx:if="{{modalType === 'plan'}}">
+          <button class="btn-primary" disabled="{{saving}}" bindtap="savePlan">{{saving ? '保存中...' : '保存计划'}}</button>
+        </block>
+        <block wx:elif="{{modalType === 'schedule'}}">
+          <button class="btn-primary" disabled="{{saving}}" bindtap="doGenerateSchedule">{{saving ? '生成中...' : '生成排期'}}</button>
+        </block>
+        <block wx:else>
+          <button wx:if="{{step === 'form' && !editingId}}" class="btn-plain" bindtap="backToPick">重选动作</button>
+          <button wx:if="{{step === 'form'}}" class="btn-primary" disabled="{{saving}}" bindtap="saveAction">{{saving ? '保存中...' : '保存'}}</button>
+        </block>
+      </view>
+    </view>
+  </view>
+</view>

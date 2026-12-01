@@ -1,0 +1,56 @@
+<view class="profile-page">
+  <!-- 个人信息卡 -->
+  <view class="profile-header">
+    <view class="avatar">{{avatarText}}</view>
+    <view class="profile-info">
+      <view class="profile-name">{{user.realName || user.username || '患者'}}</view>
+      <view class="profile-sub">
+        <text class="role-tag">{{roleText}}</text>
+        <text class="profile-phone" wx:if="{{user.phone}}">{{user.phone}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 基本信息 -->
+  <view class="card">
+    <view class="card-title">基本信息</view>
+    <view class="info-row">
+      <text class="info-label">用户名</text>
+      <text class="info-value">{{user.username || '--'}}</text>
+    </view>
+    <view class="info-row">
+      <text class="info-label">性别</text>
+      <text class="info-value">{{genderText}}</text>
+    </view>
+    <view class="info-row" wx:if="{{patient}}">
+      <text class="info-label">年龄</text>
+      <text class="info-value">{{patient.age || '--'}}</text>
+    </view>
+    <view class="info-row" wx:if="{{patient && patient.diagnosis}}">
+      <text class="info-label">诊断</text>
+      <text class="info-value">{{patient.diagnosis}}</text>
+    </view>
+  </view>
+
+  <!-- 功能入口 -->
+  <view class="card">
+    <view class="card-title">康复功能</view>
+    <view class="menu-item" bindtap="goAssessment">
+      <text class="menu-icon">📝</text>
+      <text class="menu-text">量表自评</text>
+      <text class="menu-arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="goReassessment">
+      <text class="menu-icon">📈</text>
+      <text class="menu-text">复评记录</text>
+      <text class="menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 退出 -->
+  <view class="logout-wrap">
+    <button class="logout-btn" bindtap="logout">退出登录</button>
+  </view>
+
+  <view class="version">康复治疗 · 居家训练打卡系统 v1.0</view>
+</view>

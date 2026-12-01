@@ -1,0 +1,43 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: rehab-system
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/rehab?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: GMT+8
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+# 自定义配置
+rehab:
+  jwt:
+    # 生产环境务必更换为随机密钥 (>=32 字节)
+    secret: rehab-system-jwt-secret-key-please-change-me-2025
+    expire-hours: 72
+  upload:
+    # 视频与文件上传根目录 (相对运行目录)
+    base-dir: ./uploads
+    # 播放鉴权签名有效期(秒)
+    sign-expire-seconds: 300
+    # HMAC 签名密钥
+    sign-secret: rehab-video-sign-secret-key-2025
+  cors:
+    allowed-origins: http://localhost:5173,http://127.0.0.1:5173

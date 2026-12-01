@@ -1,0 +1,167 @@
+/**
+ * 全局样式 —— 清新医疗风格
+ * 主色: 青绿 #12B886, 辅助蓝 #3B82F6, 背景浅灰 #F5F7FA
+ */
+page {
+  background-color: #F5F7FA;
+  color: #1F2937;
+  font-size: 28rpx;
+  line-height: 1.6;
+  font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- 通用卡片 ---------- */
+.card {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 30rpx;
+  margin: 20rpx 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(31, 41, 55, 0.05);
+}
+
+.card-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #111827;
+  margin-bottom: 20rpx;
+}
+
+/* ---------- 按钮 ---------- */
+.btn-primary {
+  background: linear-gradient(135deg, #12B886 0%, #0EA47A 100%);
+  color: #FFFFFF;
+  border-radius: 999rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  padding: 0 40rpx;
+  height: 88rpx;
+  line-height: 88rpx;
+  text-align: center;
+  border: none;
+  box-shadow: 0 8rpx 20rpx rgba(18, 184, 134, 0.28);
+}
+.btn-primary::after { border: none; }
+
+.btn-primary.btn-disabled {
+  background: #C7CFD9;
+  box-shadow: none;
+  color: #FFFFFF;
+}
+
+.btn-ghost {
+  background: #E6F7F1;
+  color: #12B886;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  height: 72rpx;
+  line-height: 72rpx;
+  padding: 0 32rpx;
+  text-align: center;
+  border: none;
+}
+.btn-ghost::after { border: none; }
+
+.btn-plain {
+  background: #FFFFFF;
+  color: #12B886;
+  border: 2rpx solid #12B886;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  height: 72rpx;
+  line-height: 68rpx;
+  padding: 0 32rpx;
+  text-align: center;
+}
+.btn-plain::after { border: none; }
+
+/* ---------- 标签 ---------- */
+.tag {
+  display: inline-block;
+  font-size: 22rpx;
+  padding: 4rpx 16rpx;
+  border-radius: 999rpx;
+  line-height: 1.5;
+}
+.tag-green { background: #E6F7F1; color: #0EA47A; }
+.tag-blue  { background: #E8F1FE; color: #3B82F6; }
+.tag-orange{ background: #FFF4E5; color: #F59E0B; }
+.tag-red   { background: #FDEBEB; color: #EF4444; }
+.tag-gray  { background: #F0F2F5; color: #8A94A6; }
+
+/* ---------- 表单 ---------- */
+.form-item {
+  margin-bottom: 28rpx;
+}
+.form-label {
+  display: block;
+  font-size: 28rpx;
+  color: #374151;
+  margin-bottom: 12rpx;
+  font-weight: 500;
+}
+.form-label .required {
+  color: #EF4444;
+  margin-left: 4rpx;
+}
+.input, .textarea, .picker-box {
+  width: 100%;
+  background: #F5F7FA;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  font-size: 28rpx;
+  color: #1F2937;
+  box-sizing: border-box;
+}
+.textarea {
+  min-height: 140rpx;
+}
+.placeholder {
+  color: #B0B8C4;
+}
+
+/* ---------- 空态 / 加载 ---------- */
+.empty {
+  text-align: center;
+  color: #9AA3B0;
+  padding: 100rpx 40rpx;
+  font-size: 28rpx;
+}
+.empty-icon {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: 16rpx;
+}
+
+/* ---------- 分段标题 ---------- */
+.section-title {
+  display: flex;
+  align-items: center;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #111827;
+  margin: 28rpx 24rpx 8rpx;
+}
+.section-title::before {
+  content: "";
+  width: 8rpx;
+  height: 30rpx;
+  background: #12B886;
+  border-radius: 8rpx;
+  margin-right: 12rpx;
+}
+
+/* ---------- 行 ---------- */
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.flex-1 { flex: 1; }
+.text-muted { color: #8A94A6; font-size: 24rpx; }
+.text-primary { color: #12B886; }
+.text-danger { color: #EF4444; }
+.text-strong { font-weight: 600; color: #111827; }
+.mt-8 { margin-top: 8rpx; }
+.mt-16 { margin-top: 16rpx; }
+.mt-24 { margin-top: 24rpx; }

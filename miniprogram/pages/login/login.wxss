@@ -1,0 +1,57 @@
+.login-page {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #12B886 0%, #0EA47A 34%, #F5F7FA 34.1%, #F5F7FA 100%);
+  box-sizing: border-box;
+}
+
+.hero {
+  padding: 100rpx 40rpx 60rpx;
+  text-align: center;
+  color: #FFFFFF;
+}
+.logo {
+  width: 140rpx;
+  height: 140rpx;
+  line-height: 140rpx;
+  font-size: 72rpx;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  margin: 0 auto 24rpx;
+}
+.app-name {
+  font-size: 44rpx;
+  font-weight: 700;
+  letter-spacing: 2rpx;
+}
+.app-slogan {
+  font-size: 26rpx;
+  opacity: 0.9;
+  margin-top: 12rpx;
+}
+
+.form-card {
+  background: #FFFFFF;
+  border-radius: 28rpx;
+  margin: 0 40rpx;
+  padding: 50rpx 40rpx 40rpx;
+  box-shadow: 0 12rpx 40rpx rgba(31, 41, 55, 0.08);
+}
+
+.login-btn {
+  margin-top: 20rpx;
+  width: 100%;
+}
+
+.tips {
+  margin-top: 28rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #8A94A6;
+}
+
+.footer {
+  text-align: center;
+  color: #B0B8C4;
+  font-size: 22rpx;
+  margin-top: 60rpx;
+}

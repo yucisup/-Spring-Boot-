@@ -1,0 +1,67 @@
+<view class="assessment-page">
+  <!-- 量表选择 -->
+  <scroll-view scroll-x class="scale-scroll" enable-flex>
+    <view class="scale-tab {{String(activeScaleId) === String(item.id) ? 'active' : ''}}"
+          wx:for="{{scales}}" wx:key="id"
+          bindtap="selectScale" data-id="{{item.id}}">
+      <view class="scale-tab-name">{{item.name}}</view>
+      <view class="scale-tab-cat">{{item.category || item.code}}</view>
+    </view>
+  </scroll-view>
+
+  <!-- 量表说明 -->
+  <view class="card scale-info" wx:if="{{scale}}">
+    <view class="card-title">{{scale.name}}</view>
+    <view class="scale-desc" wx:if="{{scale.description}}">{{scale.description}}</view>
+    <view class="scale-meta">
+      <text class="meta-item" wx:if="{{scale.code}}">编码 {{scale.code}}</text>
+      <text class="meta-item" wx:if="{{scale.maxScore}}">满分 {{scale.maxScore}}</text>
+    </view>
+  </view>
+
+  <!-- 条目 -->
+  <block wx:if="{{loading}}">
+    <view class="empty">条目加载中...</view>
+  </block>
+  <block wx:elif="{{items.length === 0}}">
+    <view class="card empty">该量表暂无条目</view>
+  </block>
+  <block wx:else>
+    <view class="card item-card" wx:for="{{items}}" wx:key="id">
+      <view class="item-title">
+        <text>{{index + 1}}. {{item.itemName}}</text>
+        <text class="required-star" wx:if="{{item.required}}">*</text>
+      </view>
+      <view class="option" wx:for="{{item.options}}" wx:for-item="opt" wx:for-index="optIndex" wx:key="score">
+        <view class="option-item {{opt.checked ? 'checked' : ''}}"
+              bindtap="{{item.itemType === 'MULTI' ? 'onOptionToggle' : 'onOptionTap'}}"
+              data-item-id="{{item.id}}" data-index="{{optIndex}}">
+          <view class="option-radio {{opt.checked ? 'radio-checked' : ''}}"></view>
+          <text class="option-label">{{opt.label}}</text>
+          <text class="option-score" wx:if="{{opt.score != null && opt.score !== ''}}">{{opt.score}} 分</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 备注 -->
+  <view class="card" wx:if="{{items.length > 0}}">
+    <view class="form-item">
+      <text class="form-label">备注（选填）</text>
+      <textarea class="textarea" placeholder="主观感受补充说明" placeholder-class="placeholder"
+                value="{{note}}" bindinput="onNoteInput" maxlength="300" />
+    </view>
+  </view>
+
+  <!-- 底部提交 -->
+  <view class="bottom-bar">
+    <view class="preview">
+      <text class="preview-label">试算总分</text>
+      <text class="preview-score">{{previewScore}}</text>
+      <text class="preview-unit">/ {{scale.maxScore || '--'}}</text>
+    </view>
+    <button class="btn-primary submit-btn" disabled="{{submitting}}" bindtap="submit">
+      {{submitting ? '提交中...' : '提交评估'}}
+    </button>
+  </view>
+</view>

@@ -1,0 +1,34 @@
+<view class="reassessment-page">
+  <block wx:if="{{loading}}">
+    <view class="empty">加载中...</view>
+  </block>
+  <block wx:elif="{{records.length === 0}}">
+    <view class="card empty">
+      <text class="empty-icon">📈</text>
+      暂无复评记录
+    </view>
+  </block>
+  <block wx:else>
+    <view class="card record-card" wx:for="{{records}}" wx:key="id">
+      <view class="record-head">
+        <view class="record-scale">{{item.scaleName}}</view>
+        <view class="record-score">{{item.totalScore}} 分</view>
+      </view>
+      <view class="record-meta">
+        <text class="meta-item">{{item.assessDate}}</text>
+        <text class="meta-item" wx:if="{{item.improvement != null && item.improvement != ''}}">
+          较上次 {{item.improvement >= 0 ? '+' : ''}}{{item.improvement}}
+        </text>
+      </view>
+      <view class="record-conclusion" wx:if="{{item.conclusion}}">
+        <text class="conclusion-tag {{item.conclusion.indexOf('改善') >= 0 || item.conclusion.indexOf('进展') >= 0 ? 'tag-green' : item.conclusion.indexOf('退步') >= 0 ? 'tag-red' : 'tag-blue'}}">
+          {{item.conclusion}}
+        </text>
+      </view>
+    </view>
+  </block>
+
+  <view class="footer-btn">
+    <button class="btn-primary" bindtap="goAssessment">去填写量表自评</button>
+  </view>
+</view>

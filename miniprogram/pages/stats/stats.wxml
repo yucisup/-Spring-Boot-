@@ -1,0 +1,59 @@
+<view class="stats-page">
+  <block wx:if="{{loading}}">
+    <view class="empty">加载中...</view>
+  </block>
+  <block wx:else>
+    <!-- 依从率 -->
+    <view class="section-title">训练依从率</view>
+    <view class="card">
+      <view class="compliance-head">
+        <view class="compliance-rate">{{compliance ? (compliance.rate != null ? formatRate(compliance.rate) : '--') : '--'}}</view>
+        <view class="compliance-count" wx:if="{{compliance && compliance.completed != null}}">
+          已完成 {{compliance.completed}} / {{compliance.total}}
+        </view>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{compliance ? progressWidth(compliance.rate) : 0}}%;"></view>
+      </view>
+    </view>
+
+    <!-- 功能改善 -->
+    <view class="section-title">功能改善</view>
+    <block wx:if="{{improvements.length === 0}}">
+      <view class="card empty">暂无功能改善数据</view>
+    </block>
+    <block wx:else>
+      <view class="card improve-card" wx:for="{{improvements}}" wx:key="index">
+        <view class="improve-name">{{item.scaleName}}</view>
+        <view class="improve-body">
+          <view class="improve-score" wx:if="{{item.latestScore != null}}">
+            <view class="score-num">{{item.latestScore}}</view>
+            <view class="score-label">最新得分</view>
+          </view>
+          <view class="improve-delta {{item.improveUp ? 'up' : 'down'}}" wx:if="{{item.improvement != null}}">
+            {{item.improveUp ? '↑' : '↓'}} {{item.improveAbs}}
+            <view class="score-label">改善幅度</view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 疼痛趋势 -->
+    <view class="section-title">疼痛趋势</view>
+    <block wx:if="{{painTrend.length === 0}}">
+      <view class="card empty">暂无疼痛记录</view>
+    </block>
+    <block wx:else>
+      <view class="card">
+        <view class="trend-row" wx:for="{{painTrend}}" wx:key="index">
+          <view class="trend-time">{{item.time}}</view>
+          <view class="trend-bar-wrap">
+            <view class="trend-bar {{item.painLevel >= 4 ? 'bar-red' : ''}}" style="width: {{item.barWidth}}%;"></view>
+          </view>
+          <view class="trend-level {{item.painLevel >= 4 ? 'text-danger' : 'text-primary'}}">{{item.painLevel}}</view>
+        </view>
+        <view class="trend-legend">横条长度表示疼痛评分（0-10）</view>
+      </view>
+    </block>
+  </block>
+</view>

@@ -1,0 +1,47 @@
+<view class="login-page">
+  <view class="hero">
+    <view class="logo">🩺</view>
+    <view class="app-name">康复治疗 · 居家训练</view>
+    <view class="app-slogan">科学康复计划 · 每日打卡陪伴</view>
+  </view>
+
+  <view class="form-card">
+    <view class="form-item">
+      <text class="form-label">用户名</text>
+      <input
+        class="input"
+        placeholder="请输入用户名"
+        placeholder-class="placeholder"
+        value="{{username}}"
+        bindinput="onUsernameInput"
+        confirm-type="next"
+      />
+    </view>
+
+    <view class="form-item">
+      <text class="form-label">密码</text>
+      <input
+        class="input"
+        password
+        placeholder="请输入密码"
+        placeholder-class="placeholder"
+        value="{{password}}"
+        bindinput="onPasswordInput"
+        confirm-type="done"
+        bindconfirm="submit"
+      />
+    </view>
+
+    <button
+      class="btn-primary login-btn"
+      disabled="{{loading}}"
+      bindtap="submit"
+    >{{loading ? '登录中...' : '登 录'}}</button>
+
+    <view class="tips" bindtap="fillDefault">
+      默认患者账号：patient01 / 123456（点击填入）
+    </view>
+  </view>
+
+  <view class="footer">仅供康复训练演示使用</view>
+</view>

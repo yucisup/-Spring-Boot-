@@ -1,0 +1,96 @@
+.home-page {
+  padding-bottom: 40rpx;
+}
+
+.header {
+  background: linear-gradient(135deg, #12B886 0%, #0EA47A 100%);
+  padding: 40rpx 40rpx 80rpx;
+  color: #FFFFFF;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  border-radius: 0 0 40rpx 40rpx;
+}
+.greet-line {
+  font-size: 40rpx;
+  font-weight: 700;
+}
+.greet-sub {
+  font-size: 24rpx;
+  opacity: 0.9;
+  margin-top: 8rpx;
+}
+.header-date {
+  font-size: 26rpx;
+  opacity: 0.9;
+}
+
+.compliance-card {
+  margin-top: -40rpx;
+  position: relative;
+}
+.compliance-body {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.compliance-rate {
+  font-size: 72rpx;
+  font-weight: 800;
+  color: #12B886;
+  line-height: 1;
+}
+.compliance-desc {
+  font-size: 26rpx;
+  color: #8A94A6;
+  text-align: right;
+}
+
+.task-card {
+  margin-top: 16rpx;
+}
+.task-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.task-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #111827;
+  flex: 1;
+  margin-right: 16rpx;
+}
+.task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+.meta-item {
+  font-size: 24rpx;
+  color: #6B7280;
+  background: #F5F7FA;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+}
+.task-actions {
+  display: flex;
+  gap: 20rpx;
+  margin-top: 24rpx;
+  align-items: center;
+}
+.task-actions .btn-ghost {
+  flex: 1;
+}
+.task-actions .btn-primary {
+  flex: 1;
+  height: 72rpx;
+  line-height: 72rpx;
+}
+.task-done {
+  margin-top: 20rpx;
+  font-size: 26rpx;
+  color: #12B886;
+  text-align: right;
+}

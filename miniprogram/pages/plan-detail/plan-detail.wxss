@@ -1,0 +1,282 @@
+.detail-page {
+  padding: 20rpx 0 40rpx;
+}
+
+.plan-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.plan-name {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #111827;
+  flex: 1;
+  margin-right: 16rpx;
+}
+.plan-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+.info-item {
+  font-size: 24rpx;
+  color: #3B82F6;
+  background: #E8F1FE;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+}
+.plan-remark {
+  margin-top: 20rpx;
+  padding: 20rpx;
+  background: #F5F7FA;
+  border-radius: 16rpx;
+  font-size: 26rpx;
+  color: #6B7280;
+}
+
+/* 治疗师/管理员: 计划维护按钮 */
+.plan-actions {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #F0F2F5;
+}
+.plan-actions .btn-mini {
+  flex: 1;
+  margin: 0;
+}
+
+/* 自选动作入口 */
+.add-entry {
+  font-size: 26rpx;
+  color: #12B886;
+  font-weight: 600;
+  background: #E6F7F1;
+  padding: 8rpx 24rpx;
+  border-radius: 999rpx;
+}
+
+.detail-card {
+  margin-top: 16rpx;
+}
+.detail-head {
+  display: flex;
+  align-items: center;
+}
+.detail-index {
+  width: 44rpx;
+  height: 44rpx;
+  line-height: 44rpx;
+  text-align: center;
+  border-radius: 50%;
+  background: #12B886;
+  color: #FFFFFF;
+  font-size: 26rpx;
+  font-weight: 700;
+  margin-right: 16rpx;
+  flex-shrink: 0;
+}
+.detail-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #111827;
+  margin-right: 12rpx;
+}
+.detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin-top: 16rpx;
+}
+.meta-item {
+  font-size: 24rpx;
+  color: #6B7280;
+  background: #F5F7FA;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+}
+.detail-desc {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  color: #6B7280;
+  line-height: 1.6;
+}
+.detail-remark {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #9AA3B0;
+}
+.detail-actions {
+  margin-top: 20rpx;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16rpx;
+}
+
+/* 小按钮 */
+.btn-mini {
+  background: #E8F1FE;
+  color: #3B82F6;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  height: 60rpx;
+  line-height: 60rpx;
+  padding: 0 26rpx;
+  margin: 0;
+  border: none;
+}
+.btn-mini::after { border: none; }
+.btn-mini-danger {
+  background: #FDEBEB;
+  color: #EF4444;
+}
+
+.tip-card {
+  margin: 20rpx 24rpx;
+  padding: 20rpx 24rpx;
+  background: #FFF4E5;
+  border-radius: 16rpx;
+}
+.tip-text {
+  font-size: 24rpx;
+  color: #B4740B;
+  line-height: 1.6;
+}
+
+/* ---------- 弹层 ---------- */
+.modal-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(17, 24, 39, 0.45);
+  z-index: 999;
+  display: flex;
+  align-items: flex-end;
+}
+.modal {
+  width: 100%;
+  background: #FFFFFF;
+  border-radius: 28rpx 28rpx 0 0;
+  max-height: 82vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx 30rpx 20rpx;
+  border-bottom: 2rpx solid #F0F2F5;
+}
+.modal-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #111827;
+}
+.modal-close {
+  font-size: 32rpx;
+  color: #9AA3B0;
+  padding: 0 8rpx;
+}
+.modal-body {
+  flex: 1;
+  max-height: 56vh;
+  padding: 24rpx 30rpx;
+  box-sizing: border-box;
+}
+.modal-foot {
+  display: flex;
+  gap: 20rpx;
+  padding: 20rpx 30rpx 30rpx;
+  border-top: 2rpx solid #F0F2F5;
+}
+.modal-foot .btn-primary,
+.modal-foot .btn-plain {
+  flex: 1;
+}
+
+/* 动作列表项 */
+.action-item {
+  display: flex;
+  align-items: center;
+  padding: 22rpx 0;
+  border-bottom: 2rpx solid #F5F7FA;
+}
+.action-item-used {
+  opacity: 0.5;
+}
+.action-item-main {
+  flex: 1;
+  margin-right: 12rpx;
+}
+.action-item-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #111827;
+}
+.action-item-desc {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #9AA3B0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.action-item-arrow {
+  font-size: 34rpx;
+  color: #C7CFD9;
+}
+
+/* 已选动作 & 组次表单 */
+.picked-card {
+  background: #E6F7F1;
+  border-radius: 16rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 24rpx;
+}
+.picked-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #0EA47A;
+}
+.picked-desc {
+  margin-top: 8rpx;
+  font-size: 24rpx;
+  color: #6B7280;
+  line-height: 1.5;
+}
+.form-row {
+  display: flex;
+  gap: 20rpx;
+}
+.form-row-item {
+  flex: 1;
+  margin-bottom: 24rpx;
+}
+
+/* 弹层内提示与下拉箭头 */
+.modal-hint {
+  font-size: 24rpx;
+  color: #8A94A6;
+  line-height: 1.6;
+  background: #F5F7FA;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  margin-bottom: 24rpx;
+}
+.picker-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.picker-arrow {
+  font-size: 24rpx;
+  color: #9AA3B0;
+}

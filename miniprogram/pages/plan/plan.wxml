@@ -1,0 +1,53 @@
+<view class="plan-page">
+  <!-- 治疗师/管理员: 当前查看患者 -->
+  <view class="patient-bar" wx:if="{{isManager}}">
+    <text class="bar-label">当前患者</text>
+    <picker
+      class="bar-picker"
+      mode="selector"
+      range="{{patientNames}}"
+      value="{{patientIndex}}"
+      bindchange="onPatientChange"
+    >
+      <view class="picker-inline">
+        <text class="picker-value">{{patientNames[patientIndex] || '名下暂无患者'}}</text>
+        <text class="picker-arrow">▾</text>
+      </view>
+    </picker>
+    <text class="bar-tip">切换后可维护该患者的计划</text>
+  </view>
+
+  <block wx:if="{{loading}}">
+    <view class="empty">加载中...</view>
+  </block>
+  <block wx:elif="{{plans.length === 0}}">
+    <view class="card empty">
+      <text class="empty-icon">📋</text>
+      {{isManager ? '该患者暂无治疗计划，可在管理端创建' : '暂无治疗计划，请联系治疗师制定'}}
+    </view>
+  </block>
+  <block wx:else>
+    <view class="card plan-card" wx:for="{{plans}}" wx:key="id" bindtap="goDetail" data-id="{{item.id}}">
+      <view class="plan-head">
+        <view class="plan-name">{{item.name}}</view>
+        <view class="tag {{item.status === 'ACTIVE' ? 'tag-green' : item.status === 'COMPLETED' ? 'tag-blue' : 'tag-gray'}}">
+          {{statusText[item.status] || item.status}}
+        </view>
+      </view>
+      <view class="plan-meta">
+        <text class="meta-item">第 {{item.stage}} 阶段</text>
+        <text class="meta-item">每周 {{item.frequencyPerWeek}} 次</text>
+        <text class="meta-item" wx:if="{{isManager && item.patientName}}">患者：{{item.patientName}}</text>
+      </view>
+      <view class="plan-dates">
+        <text wx:if="{{item.startDate}}">{{item.startDate}}</text>
+        <text class="date-sep" wx:if="{{item.startDate && item.endDate}}"> 至 </text>
+        <text wx:if="{{item.endDate}}">{{item.endDate}}</text>
+      </view>
+      <view class="plan-footer" wx:if="{{item.remark || item.therapistName}}">
+        <text wx:if="{{item.therapistName}}" class="therapist">治疗师：{{item.therapistName}}</text>
+        <text class="arrow">查看明细 ›</text>
+      </view>
+    </view>
+  </block>
+</view>

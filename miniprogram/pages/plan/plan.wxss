@@ -1,0 +1,97 @@
+.plan-page {
+  padding: 20rpx 0 40rpx;
+}
+
+/* 治疗师/管理员: 当前患者切换条 */
+.patient-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
+  margin: 16rpx 24rpx 0;
+  padding: 20rpx 24rpx;
+  background: #FFFFFF;
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(31, 41, 55, 0.05);
+}
+.bar-label {
+  font-size: 26rpx;
+  color: #6B7280;
+}
+.bar-picker {
+  flex: 1;
+  min-width: 240rpx;
+}
+.picker-inline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #E8F1FE;
+  border-radius: 999rpx;
+  padding: 10rpx 24rpx;
+}
+.picker-value {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #2563EB;
+}
+.picker-arrow {
+  font-size: 24rpx;
+  color: #2563EB;
+  margin-left: 12rpx;
+}
+.bar-tip {
+  width: 100%;
+  font-size: 22rpx;
+  color: #9AA3B0;
+}
+
+.plan-card {
+  margin-top: 16rpx;
+}
+.plan-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+.plan-name {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #111827;
+  flex: 1;
+  margin-right: 16rpx;
+}
+.plan-meta {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 16rpx;
+}
+.meta-item {
+  font-size: 24rpx;
+  color: #3B82F6;
+  background: #E8F1FE;
+  padding: 6rpx 16rpx;
+  border-radius: 999rpx;
+}
+.plan-dates {
+  margin-top: 16rpx;
+  font-size: 26rpx;
+  color: #6B7280;
+}
+.date-sep { color: #B0B8C4; }
+.plan-footer {
+  margin-top: 20rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid #F0F2F5;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.therapist {
+  font-size: 24rpx;
+  color: #8A94A6;
+}
+.arrow {
+  font-size: 26rpx;
+  color: #12B886;
+}
