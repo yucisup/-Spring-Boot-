@@ -4,7 +4,7 @@
  */
 module.exports = {
   // 后端服务基址 (本地联调默认; 上线前改为 https 域名并在小程序后台配置合法域名)
-  BASE_URL: 'http://localhost:8080',
+  BASE_URL: 'http://10.63.133.198:8080',
 
   // API 前缀 (与后端基础路径 /api 对齐)
   API_PREFIX: '/api',

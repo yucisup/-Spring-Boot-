@@ -55,3 +55,32 @@
   font-size: 22rpx;
   margin-top: 60rpx;
 }
+
+.form-item {
+  margin-bottom: 36rpx; /* 用户名和密码框之间的上下间距 */
+}
+
+.form-label {
+  display: block;
+  font-size: 28rpx;
+  color: #333333;
+  margin-bottom: 16rpx; /* 标签文字和输入框之间的距离 */
+  font-weight: 500;
+}
+
+/* 2. 控制输入框本身的大小和外观 */
+.input {
+  width: 100%;               /* 宽度占满父容器 */
+  height: 88rpx;             /* 【调大小看这里】高度，数值越大框越粗 */
+  background-color: #F5F7FA; /* 背景色（淡灰色） */
+  border-radius: 16rpx;      /* 圆角，数值越大越圆润 */
+  padding: 0 24rpx;          /* 左右内边距，让输入的文字不贴边 */
+  box-sizing: border-box;    /* 防止 padding 把框撑破 */
+  font-size: 30rpx;          /* 输入文字的大小 */
+  color: #333333;            /* 输入文字的颜色 */
+}
+
+/* 3. 控制输入框里提示文字（请输入...）的颜色 */
+.placeholder {
+  color: #B0B8C4;
+}

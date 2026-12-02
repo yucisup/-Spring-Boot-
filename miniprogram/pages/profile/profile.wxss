@@ -74,16 +74,20 @@
 .menu-arrow { font-size: 36rpx; color: #C7CFD9; }
 
 .logout-wrap {
-  margin: 40rpx 24rpx;
+  margin: 48rpx 24rpx 0;
 }
 .logout-btn {
-  background: #FFFFFF;
+  width: 100%;
+  box-sizing: border-box;
+  background: #FDEBEB;
   color: #EF4444;
+  border: none;
   border-radius: 999rpx;
   font-size: 30rpx;
+  font-weight: 600;
   height: 88rpx;
   line-height: 88rpx;
-  border: 2rpx solid #EF4444;
+  padding: 0;
   text-align: center;
 }
 .logout-btn::after { border: none; }
