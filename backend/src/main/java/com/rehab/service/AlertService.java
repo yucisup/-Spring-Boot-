@@ -18,13 +18,18 @@ import lombok.RequiredArgsConstructor;
 public class AlertService {
 
     private final AlertMapper alertMapper;
+    private final PatientService patientService;
 
     public List<Alert> list(Long patientId, Integer isRead) {
         LambdaQueryWrapper<Alert> qw = new LambdaQueryWrapper<>();
         qw.eq(patientId != null, Alert::getPatientId, patientId);
         qw.eq(isRead != null, Alert::getIsRead, isRead);
         qw.orderByDesc(Alert::getCreatedAt);
-        return alertMapper.selectList(qw);
+        List<Alert> alerts = alertMapper.selectList(qw);
+        for (Alert a : alerts) {
+            a.setPatientName(patientService.realName(a.getPatientId()));
+        }
+        return alerts;
     }
 
     public void markRead(Long id) {

@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
@@ -23,4 +24,11 @@ public class AssessmentRecord {
     private String stage;
     private LocalDateTime assessDate;
     private LocalDateTime createdAt;
+
+    /** 患者姓名(冗余展示) */
+    @TableField(exist = false)
+    private String patientName;
+    /** 量表名称(冗余展示) */
+    @TableField(exist = false)
+    private String scaleName;
 }

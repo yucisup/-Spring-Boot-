@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.rehab.common.BusinessException;
+import com.rehab.common.ResultCode;
 import com.rehab.common.UserContext;
 import com.rehab.entity.Patient;
 import com.rehab.entity.User;
@@ -28,6 +29,8 @@ public class PatientService {
         // 治疗师只看名下患者
         if (UserContext.isTherapist()) {
             qw.eq(Patient::getTherapistId, UserContext.getUserId());
+        } else if (UserContext.isPatient()) {
+            qw.eq(Patient::getUserId, UserContext.getUserId());
         }
         qw.orderByDesc(Patient::getId);
         return patientMapper.selectList(qw).stream().map(this::toVO).toList();
@@ -69,6 +72,33 @@ public class PatientService {
             throw new BusinessException(404, "患者不存在");
         }
         return p;
+    }
+
+    /**
+     * 校验当前用户是否有权访问该患者数据:
+     * 患者仅本人 / 治疗师仅名下患者 / 管理员全部。
+     */
+    public void assertCanAccess(Long patientId) {
+        if (patientId == null) {
+            throw new BusinessException(400, "患者不能为空");
+        }
+        if (UserContext.isAdmin()) {
+            return;
+        }
+        Patient p = require(patientId);
+        if (UserContext.isPatient()) {
+            if (p.getUserId() == null || !p.getUserId().equals(UserContext.getUserId())) {
+                throw new BusinessException(ResultCode.FORBIDDEN, "无权访问该患者数据");
+            }
+            return;
+        }
+        if (UserContext.isTherapist()) {
+            if (p.getTherapistId() == null || !p.getTherapistId().equals(UserContext.getUserId())) {
+                throw new BusinessException(ResultCode.FORBIDDEN, "无权访问该患者数据");
+            }
+            return;
+        }
+        throw new BusinessException(ResultCode.FORBIDDEN, "无权访问该患者数据");
     }
 
     /** 获取患者真实姓名（预警文案等使用） */

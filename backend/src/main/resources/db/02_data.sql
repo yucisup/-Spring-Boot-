@@ -143,3 +143,10 @@ INSERT INTO `alert` (`id`,`patient_id`,`alert_type`,`level`,`content`,`is_read`)
 (1,1,'PAIN','MEDIUM','患者张患者 2025-01-06 训练后疼痛评分达到 1 分, 请关注','0'),
 (2,2,'PAIN','MEDIUM','患者赵患者 2025-01-06 训练后疼痛评分达到 2 分, 请关注','0'),
 (3,1,'COMPLIANCE','LOW','患者张患者 本周依从率为 66.7%, 低于 80% 阈值','0');
+
+-- 医患消息
+INSERT INTO `message` (`id`,`patient_id`,`sender_id`,`sender_role`,`content`,`is_read`) VALUES
+(1,1,4,'PATIENT','王医生您好, 昨天训练后膝关节有点酸, 这样正常吗?',1),
+(2,1,2,'THERAPIST','张先生您好, 轻度酸痛是正常的, 训练前充分热身, 若疼痛超过3分请暂停并反馈。',1),
+(3,1,4,'PATIENT','好的, 谢谢王医生!',0),
+(4,2,5,'PATIENT','李医生, 弹力带划船这个动作感觉肩部代偿了。',0);

@@ -38,6 +38,8 @@
         <el-descriptions-item label="备注" :span="3">{{ plan.remark }}</el-descriptions-item>
       </el-descriptions>
 
+      <PlanGoals v-if="plan.id" :plan-id="planId" :stage="plan.stage || 1" :editable="canEdit" />
+
       <el-divider content-position="left">
         计划明细
         <el-tag v-if="selfCount" type="warning" size="small" style="margin-left: 8px">
@@ -271,6 +273,7 @@ import {
 import { toList, patientName, therapistName, fmtDate, jsonParse } from '@/utils/format'
 import { PLAN_STATUS, PLAN_STATUS_TAG } from '@/utils/constants'
 import { useUserStore } from '@/store/user'
+import PlanGoals from '@/components/PlanGoals.vue'
 
 const route = useRoute()
 const store = useUserStore()

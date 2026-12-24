@@ -30,6 +30,12 @@ export const PLAN_STATUS_TAG = {
   CANCELED: 'danger'
 }
 
+export const GOAL_STATUS = {
+  PENDING: '待复评',
+  ACHIEVED: '已达成',
+  NOT_ACHIEVED: '未达成'
+}
+
 export const SCHEDULE_STATUS = {
   PENDING: '待完成',
   DONE: '已完成',

@@ -5,12 +5,16 @@ const app = getApp();
 
 const STATUS_OPTIONS = config.PLAN_STATUS_OPTIONS || [];
 const STATUS_LABELS = STATUS_OPTIONS.map((o) => o.label);
+const GOAL_STATUS = { PENDING: '待复评', ACHIEVED: '已达成', NOT_ACHIEVED: '未达成' };
 
 Page({
   data: {
     planId: null,
     plan: null,
     details: [],
+    goals: [],
+    goalsLoading: true,
+    goalsError: false,
     loading: true,
     statusText: config.PLAN_STATUS,
     isManager: false,
@@ -60,9 +64,28 @@ Page({
     this.loadDetail(options.planId);
   },
 
+  onShow() {
+    this.loadGoals();
+  },
+
   onPullDownRefresh() {
-    this.loadDetail(this.data.planId);
-    wx.stopPullDownRefresh();
+    Promise.all([this.loadDetail(this.data.planId), this.loadGoals()])
+      .finally(() => wx.stopPullDownRefresh());
+  },
+
+  async loadGoals() {
+    const planId = this.data.planId;
+    if (!planId) return;
+    this.setData({ goalsLoading: true, goalsError: false });
+    try {
+      const rows = await request.get('/plans/' + planId + '/goals', {}, { showError: false });
+      const goals = util.toList(rows).map((goal) => ({ ...goal, statusLabel: GOAL_STATUS[goal.status] }));
+      this.setData({ goals });
+    } catch {
+      this.setData({ goalsError: true });
+    } finally {
+      this.setData({ goalsLoading: false });
+    }
   },
 
   loadDetail(planId) {

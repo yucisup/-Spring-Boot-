@@ -74,6 +74,7 @@
 | PUT | `/api/plans/{id}/details/{detailId}` | 修改跟练动作（字段为 null 表示保持原值） |
 | DELETE | `/api/plans/{id}/details/{detailId}` | 删除跟练动作，同时清理该动作尚未完成的排期 |
 | GET | `/api/schedules?patientId=&date=&status=` | 排期列表（小程序今日任务用） |
+| GET | `/api/schedules/calendar?patientId=&year=&month=` | 训练日历：聚合某患者某月每日排期状态与疼痛评分，data `[{date:"YYYY-MM-DD", total, done, pending, overdue, skipped, painMax?}]` |
 | PUT | `/api/schedules/{id}/status` | 排期状态 body `{status}` |
 
 ### 5.1 计划维护权限矩阵
@@ -163,3 +164,22 @@
 | GET | `/api/stats/improvement?patientId=&scaleId=` | 功能改善幅度 = 最新得分 - 初评得分（按量表） |
 | GET | `/api/stats/therapist-workload?therapistId=&start=&end=` | 治疗师工作量 = 名下患者数、计划数、复评数、打卡数 |
 | GET | `/api/stats/pain-trend?patientId=` | 疼痛评分趋势（疼痛反馈按时间） |
+
+## 11. 医患在线咨询
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/api/messages/summary` | 会话列表，data `[{patientId, patientName, therapistId, therapistName, lastContent, lastTime, unreadCount}]`；患者仅本人一条，治疗师按名下患者，管理员全部 |
+| GET | `/api/messages?patientId=` | 某患者会话的完整消息（升序，含 `senderName`/`patientName`） |
+| POST | `/api/messages` | 发送消息 body `{patientId, content}`；`senderId`/`senderRole` 由服务端按登录态写入 |
+| PUT | `/api/messages/{patientId}/read` | 将该会话中对方发来的消息标记为已读 |
+
+数据权限：患者仅本人、治疗师仅名下患者、管理员全部；越权访问返回 `403 无权访问该患者数据`。
+
+## 12. 微信订阅消息
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | `/api/wechat/bind` | 小程序 `wx.login` 后绑定 openid，body `{code}`，服务端 `jscode2session` 换取 openid 写入当前用户 `sys_user.openid` |
+
+> 训练提醒由后端 `ReminderScheduler` 定时触发（`rehab.wechat.remind-cron`，默认每天 08:00），无需前端调用；`rehab.wechat.enabled=false` 时仅打印日志。

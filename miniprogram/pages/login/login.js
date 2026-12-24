@@ -1,5 +1,6 @@
 const request = require('../../utils/request');
 const config = require('../../utils/config');
+const remind = require('../../utils/remind');
 const app = getApp();
 
 Page({
@@ -9,14 +10,6 @@ Page({
     loading: false,
     defaultUsername: config.DEFAULT_USERNAME,
     defaultPassword: config.DEFAULT_PASSWORD
-  },
-
-  onLoad() {
-    // 已登录则直接进入首页
-    const token = wx.getStorageSync('token');
-    if (token) {
-      wx.switchTab({ url: '/pages/home/home' });
-    }
   },
 
   onUsernameInput(e) {
@@ -52,13 +45,14 @@ Page({
     this.setData({ loading: true });
 
     request
-      .post('/auth/login', { username, password }, { needAuth: false })
+      .post('/auth/login', { username, password }, { needAuth: false, timeout: config.STARTUP_TIMEOUT })
       .then((data) => {
         // data: { token, user: {id, username, realName, phone, role, gender, avatar} }
         const token = data && data.token;
         const user = data && data.user;
         if (!token || !user) {
-          throw new Error('登录返回数据异常');
+          wx.showToast({ title: '登录返回数据异常，请重试', icon: 'none' });
+          return;
         }
         wx.setStorageSync('token', token);
         wx.setStorageSync('userInfo', user);
@@ -66,23 +60,16 @@ Page({
         app.globalData.patientId = null;
         app.globalData.patient = null;
 
-        // 登录后解析患者档案, 失败不阻塞登录
-        return app
-          .ensurePatientId()
-          .catch(() => null)
-          .then(() => {
-            wx.showToast({ title: '登录成功', icon: 'success' });
-            setTimeout(() => {
-              wx.switchTab({ url: '/pages/home/home' });
-            }, 400);
-          });
+        wx.switchTab({
+          url: '/pages/home/home',
+          fail() {
+            wx.showToast({ title: '首页打开失败，请重试', icon: 'none' });
+          }
+        });
+        // 本地演示未配置订阅模板时，无需向微信请求登录凭证。
+        if (config.REMIND_TEMPLATE_ID) remind.bindOpenid();
       })
-      .catch((err) => {
-        // 用户名密码错误等, request 已 toast; 这里兜底
-        if (err && err.message && err.message !== 'UNAUTHORIZED') {
-          // 已提示, 不再重复
-        }
-      })
+      .catch(() => { /* 请求模块已提示错误 */ })
       .finally(() => {
         this.setData({ loading: false });
       });

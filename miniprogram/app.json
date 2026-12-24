@@ -9,6 +9,8 @@
     "pages/assessment/assessment",
     "pages/reassessment/reassessment",
     "pages/stats/stats",
+    "pages/calendar/calendar",
+    "pages/consultation/consultation",
     "pages/profile/profile"
   ],
   "window": {

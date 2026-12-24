@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -31,7 +32,9 @@ public class ReassessmentService {
     private final PatientService patientService;
     private final StatsMapper statsMapper;
     private final ObjectMapper objectMapper;
+    private final PlanGoalService goalService;
 
+    @Transactional
     public Map<String, Object> submit(ReassessmentRequest req) {
         ScoreResultVO score = assessmentService.computeScore(req.getScaleId(), req.getAnswers());
 
@@ -56,6 +59,9 @@ public class ReassessmentService {
             record.setScoreDetail("[]");
         }
         reassessMapper.insert(record);
+        if (req.getGoalReviews() != null && !req.getGoalReviews().isEmpty()) {
+            goalService.review(record, req.getGoalReviews());
+        }
 
         BigDecimal improvement = previous == null ? null : score.getTotalScore().subtract(previous);
         // 功能退步预警
@@ -76,7 +82,11 @@ public class ReassessmentService {
         LambdaQueryWrapper<ReassessmentRecord> qw = new LambdaQueryWrapper<>();
         qw.eq(patientId != null, ReassessmentRecord::getPatientId, patientId);
         qw.orderByDesc(ReassessmentRecord::getAssessDate);
-        return reassessMapper.selectList(qw);
+        List<ReassessmentRecord> records = reassessMapper.selectList(qw);
+        for (ReassessmentRecord r : records) {
+            r.setPatientName(patientService.realName(r.getPatientId()));
+        }
+        return records;
     }
 
     public ReassessmentRecord get(Long id) {
@@ -84,6 +94,7 @@ public class ReassessmentService {
         if (r == null) {
             throw new BusinessException(404, "复评记录不存在");
         }
+        r.setPatientName(patientService.realName(r.getPatientId()));
         return r;
     }
 }

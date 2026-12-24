@@ -134,6 +134,12 @@ const routes = [
         name: 'Stats',
         component: () => import('@/views/Stats.vue'),
         meta: { title: '统计', roles: ['ADMIN', 'THERAPIST'] }
+      },
+      {
+        path: 'consultation',
+        name: 'Consultation',
+        component: () => import('@/views/Consultation.vue'),
+        meta: { title: '在线咨询', roles: ALL }
       }
     ]
   },

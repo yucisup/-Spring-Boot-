@@ -19,6 +19,10 @@
 4. **跟练动作患者自助维护 + 治疗师双端维护计划**：患者在小程序「计划详情」页可从动作库自选跟练动作、调整组次/时长/备注、删除自己添加的动作；治疗师（管理员）在管理端与小程序内均可修改计划的名称/阶段/频次/起止日期/状态、重新生成排期与增删改任意跟练动作。小程序内治疗师可通过顶部「当前患者」切换名下患者；明细以「治疗师制定 / 患者自选」标签区分来源，患者对治疗师制定的内容只读，全部操作写入计划调整记录留痕。
 5. **阶段复评、计划调整与预警**：复评自动计算功能改善幅度，支持计划调整，疼痛/依从/退步/逾期多维预警。
 6. **统计分析**：训练依从率、功能改善幅度、治疗师工作量、疼痛趋势。
+7. **医患在线咨询**：患者与责任治疗师（及管理员）一对一会话，管理端与小程序双端聊天，支持未读提示与已读回执，服务端按角色做数据权限隔离。
+8. **训练日历**：小程序按月展示训练打卡日历，标记每日完成/部分完成/待训练/逾期状态，叠加疼痛反馈标记与月度完成小结。
+9. **微信订阅消息训练提醒**：小程序 `wx.login` 绑定 openid + `wx.requestSubscribeMessage` 申请授权，后端定时扫描今日待训练任务并推送提醒；未配置小程序 appid/secret/模板ID 时退化为日志演示模式，不影响其他功能。
+10. **阶段康复目标**：治疗师在计划详情填写目标内容和目标日期，患者在计划详情查看。治疗师提交复评时可记录达成结果，每条目标保留创建时的计划阶段。
 
 ## 目录结构
 
@@ -51,6 +55,24 @@ mysql -uroot -p < backend/src/main/resources/db/02_data.sql
 > ```
 >
 > 脚本可重复执行，自动为 `plan_detail` 补充 `source`/`created_by`/`created_at` 字段并把存量明细归为「治疗师制定」。
+>
+> **新增医患消息表升级**：若已按旧版建库，还需执行一次新增消息表脚本：
+>
+> ```bash
+> mysql -uroot -p < backend/src/main/resources/db/04_upgrade_message.sql
+> ```
+>
+> **新增微信订阅消息字段升级**：若已按旧版建库，执行一次给 `sys_user` 加 `openid` 的脚本：
+>
+> ```bash
+> mysql -uroot -p < backend/src/main/resources/db/05_upgrade_wechat_remind.sql
+> ```
+>
+> **新增阶段康复目标**：已有数据库可执行以下脚本新增目标表。
+>
+> ```bash
+> mysql -uroot -p < backend/src/main/resources/db/06_upgrade_plan_goal.sql
+> ```
 
 **方式 B：Docker 启动 MySQL（推荐，免安装）**
 
@@ -80,6 +102,11 @@ npm run dev
 ### 4. 小程序
 
 用微信开发者工具导入 `miniprogram/` 目录，修改 `utils/config.js` 中 `BASE_URL` 为后端地址。
+
+> **订阅消息提醒配置**（可选，不配置则仅日志演示）：
+> 1. 后端 `application.yml` 的 `rehab.wechat` 填入真实 `app-id` / `secret` / `template-id` 并置 `enabled: true`；
+> 2. 小程序 `utils/config.js` 的 `REMIND_TEMPLATE_ID` 填同一模板 ID；
+> 3. 模板字段需与 `WechatService.sendReminder` 中的 `thing1/time2/thing3` 一致。
 
 ## 默认账号
 

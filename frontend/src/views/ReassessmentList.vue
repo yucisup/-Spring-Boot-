@@ -77,6 +77,23 @@
         </el-row>
       </el-form>
 
+      <template v-if="form.planId">
+        <el-divider content-position="left">阶段目标</el-divider>
+        <p v-if="goalLoading" class="goal-message">正在读取目标…</p>
+        <p v-else-if="goalError" class="goal-message">目标加载失败，请重新选择计划</p>
+        <p v-else-if="!pendingGoals.length" class="goal-message">当前计划暂无待复评目标</p>
+        <div v-for="goal in pendingGoals" :key="goal.id" class="review-goal">
+          <div>
+            <small>第 {{ goal.stage }} 阶段 · {{ goal.targetDate }}</small>
+            <div>{{ goal.description }}</div>
+          </div>
+          <el-select v-model="goalResults[goal.id]" :aria-label="`评定目标：${goal.description}`" placeholder="本次不评定" clearable>
+            <el-option label="已达成" value="ACHIEVED" />
+            <el-option label="未达成" value="NOT_ACHIEVED" />
+          </el-select>
+        </div>
+      </template>
+
       <el-divider content-position="left">条目评分</el-divider>
       <div v-for="(item, idx) in items" :key="item.id || idx" class="item-card">
         <div class="item-title">{{ idx + 1 }}. {{ item.itemName }}</div>
@@ -101,14 +118,14 @@
 
       <template #footer>
         <el-button @click="dialogVisible = false">取消</el-button>
-        <el-button type="primary" :loading="saving" @click="onSubmit">提交复评</el-button>
+        <el-button type="primary" :loading="saving" :disabled="goalLoading" @click="onSubmit">提交复评</el-button>
       </template>
     </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
 import { Search, Plus } from '@element-plus/icons-vue'
 import {
@@ -116,6 +133,7 @@ import {
   createReassessment,
   getPatients,
   getPlans,
+  getPlanGoals,
   getScales,
   getScale
 } from '@/api'
@@ -130,6 +148,10 @@ const patients = ref([])
 const plans = ref([])
 const scales = ref([])
 const items = ref([])
+const pendingGoals = ref([])
+const goalResults = ref({})
+const goalLoading = ref(false)
+const goalError = ref(false)
 const answers = reactive({})
 const query = reactive({ patientId: null })
 const page = ref(1)
@@ -141,6 +163,24 @@ const form = reactive({
   planId: null,
   scaleId: null,
   conclusion: ''
+})
+
+watch(() => form.planId, async (id, _, onCleanup) => {
+  let current = true
+  onCleanup(() => { current = false })
+  pendingGoals.value = []
+  goalResults.value = {}
+  goalError.value = false
+  goalLoading.value = Boolean(id)
+  if (!id) return
+  try {
+    const goals = await getPlanGoals(id)
+    if (current) pendingGoals.value = goals.filter((goal) => goal.status === 'PENDING')
+  } catch {
+    if (current) goalError.value = true
+  } finally {
+    if (current) goalLoading.value = false
+  }
 })
 
 const scaleMap = computed(() => {
@@ -190,9 +230,12 @@ async function onPatientChange() {
   form.planId = null
   form.scaleId = null
   items.value = []
-  if (!form.patientId) return
+  plans.value = []
+  const id = form.patientId
+  if (!id) return
   try {
-    plans.value = toList(await getPlans({ patientId: form.patientId }))
+    const rows = toList(await getPlans({ patientId: id }))
+    if (form.patientId === id) plans.value = rows
   } catch (e) {
     /* ignore */
   }
@@ -213,11 +256,13 @@ async function onScaleChange() {
 function openDialog() {
   Object.assign(form, { patientId: null, planId: null, scaleId: null, conclusion: '' })
   items.value = []
+  plans.value = []
   for (const k in answers) delete answers[k]
   dialogVisible.value = true
 }
 
 async function onSubmit() {
+  if (saving.value || goalLoading.value) return
   if (!form.patientId) return ElMessage.warning('请选择患者')
   if (!form.scaleId) return ElMessage.warning('请选择量表')
   const ans = []
@@ -228,6 +273,9 @@ async function onSubmit() {
     ans.push({ itemId: it.id, selectedScore: Number(v) })
   }
   if (!ans.length) return ElMessage.warning('请完成条目评分')
+  const goalReviews = pendingGoals.value
+    .filter((goal) => goalResults.value[goal.id])
+    .map((goal) => ({ goalId: goal.id, status: goalResults.value[goal.id] }))
   saving.value = true
   try {
     const res = await createReassessment({
@@ -236,7 +284,8 @@ async function onSubmit() {
       scaleId: form.scaleId,
       therapistId: store.role === 'THERAPIST' ? store.userId : undefined,
       answers: ans,
-      conclusion: form.conclusion
+      conclusion: form.conclusion,
+      goalReviews
     })
     const imp = improvement(res)
     ElMessage.success(
@@ -264,6 +313,17 @@ onMounted(async () => {
 </script>
 
 <style scoped>
+.goal-message, .review-goal small { color: var(--rehab-muted); }
+.goal-message { margin: 8px 0 14px; font-size: 13px; }
+.review-goal {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 138px;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--rehab-line);
+}
+.review-goal small { display: block; margin-bottom: 3px; }
 .item-card {
   border: 1px solid #ebeef5;
   border-radius: 6px;

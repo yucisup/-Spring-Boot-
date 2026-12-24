@@ -40,6 +40,7 @@ public class AssessmentService {
     private final AssessmentScaleMapper scaleMapper;
     private final AssessmentItemMapper itemMapper;
     private final AssessmentRecordMapper recordMapper;
+    private final PatientService patientService;
     private final ObjectMapper objectMapper;
 
     public ScoreResultVO calculate(CalculateRequest req) {
@@ -71,7 +72,11 @@ public class AssessmentService {
         qw.eq(patientId != null, AssessmentRecord::getPatientId, patientId);
         qw.eq(scaleId != null, AssessmentRecord::getScaleId, scaleId);
         qw.orderByDesc(AssessmentRecord::getAssessDate);
-        return recordMapper.selectList(qw);
+        List<AssessmentRecord> records = recordMapper.selectList(qw);
+        for (AssessmentRecord r : records) {
+            enrich(r);
+        }
+        return records;
     }
 
     public AssessmentRecord get(Long id) {
@@ -79,7 +84,22 @@ public class AssessmentService {
         if (record == null) {
             throw new BusinessException(404, "评估记录不存在");
         }
+        enrich(record);
         return record;
+    }
+
+    /** 补齐患者/量表姓名, 前端列表可直接展示 */
+    private void enrich(AssessmentRecord record) {
+        if (record == null) {
+            return;
+        }
+        record.setPatientName(patientService.realName(record.getPatientId()));
+        if (record.getScaleId() != null) {
+            AssessmentScale scale = scaleMapper.selectById(record.getScaleId());
+            if (scale != null) {
+                record.setScaleName(scale.getName());
+            }
+        }
     }
 
     /** 核心评分计算：加载量表条目 → 校验答案 → 加权求和 */

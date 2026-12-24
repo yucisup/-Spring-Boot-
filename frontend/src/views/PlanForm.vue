@@ -193,7 +193,7 @@ async function onSubmit() {
   }
   saving.value = true
   try {
-    await createPlan({
+    const plan = await createPlan({
       patientId: form.patientId,
       therapistId: form.therapistId || undefined,
       templateId: form.templateId || undefined,
@@ -206,7 +206,7 @@ async function onSubmit() {
       details: form.details
     })
     ElMessage.success('计划已创建')
-    router.push('/plans')
+    router.push(`/plans/${plan.id}`)
   } catch (e) {
     /* ignore */
   } finally {

@@ -41,3 +41,11 @@ rehab:
     sign-secret: rehab-video-sign-secret-key-2025
   cors:
     allowed-origins: http://localhost:5173,http://127.0.0.1:5173
+  wechat:
+    # 是否启用微信订阅消息提醒。需真实小程序 appid/secret/模板ID 才会真正发送;
+    # 置为 false 时后端仅打印日志(演示模式), 不影响其他功能。
+    enabled: false
+    app-id: ""
+    secret: ""
+    template-id: ""
+    remind-cron: "0 0 8 * * ?"

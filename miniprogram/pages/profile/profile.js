@@ -1,4 +1,5 @@
 const request = require('../../utils/request');
+const remind = require('../../utils/remind');
 const app = getApp();
 
 const ROLE_TEXT = {
@@ -88,6 +89,18 @@ Page({
 
   goReassessment() {
     wx.navigateTo({ url: '/pages/reassessment/reassessment' });
+  },
+
+  goCalendar() {
+    wx.navigateTo({ url: '/pages/calendar/calendar' });
+  },
+
+  goConsultation() {
+    wx.navigateTo({ url: '/pages/consultation/consultation' });
+  },
+
+  enableRemind() {
+    remind.enableRemind();
   },
 
   logout() {

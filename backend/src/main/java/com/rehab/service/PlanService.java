@@ -370,7 +370,7 @@ public class PlanService {
     // 内部工具
     // =================================================================
 
-    private TreatmentPlan requirePlan(Long planId) {
+    TreatmentPlan requirePlan(Long planId) {
         TreatmentPlan plan = planId == null ? null : planMapper.selectById(planId);
         if (plan == null) {
             throw new BusinessException(404, "计划不存在");
@@ -387,7 +387,7 @@ public class PlanService {
     }
 
     /** 只读权限: 管理员 / 责任治疗师 / 计划本人 */
-    private void requireReadable(TreatmentPlan plan) {
+    void requireReadable(TreatmentPlan plan) {
         if (canManage(plan) || isOwnPlan(plan)) {
             return;
         }
@@ -420,7 +420,7 @@ public class PlanService {
     }
 
     /** 计划处方本身(名称/阶段/频次/起止日期/状态/排期): 仅管理员与责任治疗师 */
-    private void requireManage(TreatmentPlan plan) {
+    void requireManage(TreatmentPlan plan) {
         if (canManage(plan)) {
             return;
         }

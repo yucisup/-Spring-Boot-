@@ -37,14 +37,17 @@ export function pick(obj, keys, def = 0) {
 export function patientName(p) {
   if (!p) return ''
   const user = p.user || p.patient?.user || {}
-  return (
+  const name =
     user.realName ||
     p.userRealName ||
     p.patientName ||
     p.realName ||
-    p.patient?.realName ||
-    (p.userId ? `患者#${p.userId}` : p.id ? `患者#${p.id}` : '')
-  )
+    p.patient?.realName
+  if (name) return name
+  // 无姓名时优先按患者 id 展示(而非记录 id), 便于在纯记录对象上兜底
+  if (p.patientId) return `患者#${p.patientId}`
+  if (p.userId) return `患者#${p.userId}`
+  return p.id ? `患者#${p.id}` : ''
 }
 
 // 治疗师显示名

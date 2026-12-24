@@ -1,6 +1,7 @@
 const request = require('../../utils/request');
 const util = require('../../utils/util');
 const config = require('../../utils/config');
+const remind = require('../../utils/remind');
 const app = getApp();
 
 Page({
@@ -10,7 +11,10 @@ Page({
     today: '',
     compliance: null,        // { rate, completed, total }
     schedules: [],
-    loading: true,
+    doneCount: 0,
+    taskError: '',
+    tasksLoading: true,
+    complianceLoading: true,
     statusText: config.SCHEDULE_STATUS
   },
 
@@ -29,32 +33,44 @@ Page({
   },
 
   loadData() {
-    const self = this;
-    self.setData({ loading: true });
+    const loadId = (this.loadId || 0) + 1;
+    this.loadId = loadId;
+    this.setData({ tasksLoading: true, complianceLoading: true, taskError: '' });
     return app
       .ensurePatientId()
       .then((patientId) => {
+        if (this.loadId !== loadId) return;
         return Promise.all([
-          self.fetchCompliance(patientId),
-          self.fetchSchedules(patientId)
+          this.fetchSchedules(patientId, loadId),
+          this.fetchCompliance(patientId, loadId)
         ]);
       })
       .catch((err) => {
+        if (this.loadId !== loadId || err?.message === 'UNAUTHORIZED') return;
         console.error('[home] 加载失败', err);
-        if (err && err.message === '未找到患者档案，请确认账号已建档') {
-          wx.showToast({ title: '暂无患者档案', icon: 'none' });
-        }
-      })
-      .finally(() => {
-        self.setData({ loading: false });
+        const missingProfile = err && err.message === '未找到患者档案，请确认账号已建档';
+        this.setData({
+          compliance: null,
+          schedules: [],
+          doneCount: 0,
+          tasksLoading: false,
+          complianceLoading: false,
+          taskError: missingProfile ? '暂无患者档案，请联系治疗师建档' : '训练任务加载失败，请刷新重试'
+        });
       });
   },
 
-  fetchCompliance(patientId) {
-    const self = this;
+  fetchCompliance(patientId, loadId) {
+    const end = new Date();
+    const start = new Date(end);
+    start.setDate(end.getDate() - 29);
     return request
-      .get('/stats/compliance', { patientId }, { showError: false })
+      .get('/stats/compliance', { patientId, start: util.formatDate(start), end: util.formatDate(end) }, {
+        showError: false,
+        timeout: config.STARTUP_TIMEOUT
+      })
       .then((data) => {
+        if (this.loadId !== loadId) return;
         let compliance = null;
         if (typeof data === 'number') {
           compliance = { rate: data, completed: null, total: null };
@@ -68,24 +84,39 @@ Page({
             total: total
           };
         }
-        self.setData({ compliance });
+        if (compliance) {
+          const rate = Number(compliance.rate);
+          compliance.width = Math.min(100, Math.max(0, rate || 0));
+          compliance.label = compliance.rate != null && Number.isFinite(rate) && compliance.total !== 0
+            ? `${compliance.width.toFixed(0)}%`
+            : '—';
+        }
+        this.setData({ compliance, complianceLoading: false });
       })
       .catch(() => {
-        self.setData({ compliance: null });
+        if (this.loadId === loadId) this.setData({ compliance: null, complianceLoading: false });
       });
   },
 
-  fetchSchedules(patientId) {
-    const self = this;
+  fetchSchedules(patientId, loadId) {
     return request
-      .get('/schedules', { patientId, date: this.data.today }, { showError: false })
+      .get('/schedules', { patientId, date: this.data.today }, {
+        showError: false,
+        timeout: config.STARTUP_TIMEOUT
+      })
       .then((data) => {
+        if (this.loadId !== loadId) return;
         const list = util.toList(data);
-        const schedules = list.map((s) => self.decorateSchedule(s));
-        self.setData({ schedules });
+        const schedules = list.map((s) => this.decorateSchedule(s));
+        const doneCount = schedules.filter((schedule) => schedule.status === 'DONE').length;
+        this.setData({ schedules, doneCount, tasksLoading: false });
       })
       .catch(() => {
-        self.setData({ schedules: [] });
+        if (this.loadId !== loadId) return;
+        this.setData({
+          schedules: [], doneCount: 0, tasksLoading: false,
+          taskError: '训练任务加载失败，请刷新重试'
+        });
       });
   },
 
@@ -151,12 +182,15 @@ Page({
     return '?' + parts.join('&');
   },
 
-  /** 依从率显示文本: 兼容 0-1 比例 与 0-100 百分比两种返回 */
-  formatRate(rate) {
-    if (rate == null) return '--';
-    const p = typeof rate === 'number' ? rate : parseFloat(rate);
-    if (isNaN(p)) return '--';
-    if (p >= 0 && p <= 1) return (p * 100).toFixed(0) + '%';
-    return p.toFixed(0) + '%';
+  goCalendar() {
+    wx.navigateTo({ url: '/pages/calendar/calendar' });
+  },
+
+  goConsultation() {
+    wx.navigateTo({ url: '/pages/consultation/consultation' });
+  },
+
+  enableRemind() {
+    remind.enableRemind();
   }
 });

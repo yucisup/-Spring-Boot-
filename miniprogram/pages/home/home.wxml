@@ -1,38 +1,60 @@
 <view class="home-page">
-  <!-- 顶部问候 -->
   <view class="header">
-    <view class="header-greet">
-      <view class="greet-line">{{greeting}}，{{realName}}</view>
-      <view class="greet-sub">坚持训练，早日康复 💪</view>
-    </view>
     <view class="header-date">{{today}}</view>
+    <view class="greet-line">{{greeting}}，{{realName}}</view>
   </view>
 
   <!-- 依从率概览 -->
   <view class="card compliance-card">
-    <view class="card-title">训练依从率</view>
+    <view class="compliance-head">
+      <view class="card-title">训练依从率</view>
+      <text class="period">近 30 天</text>
+    </view>
     <view class="compliance-body">
-      <view class="compliance-rate">{{compliance ? formatRate(compliance.rate) : '--'}}</view>
+      <view class="compliance-rate">{{!complianceLoading && compliance ? compliance.label : '—'}}</view>
       <view class="compliance-desc">
-        <block wx:if="{{compliance && compliance.completed != null}}">
+        <block wx:if="{{complianceLoading}}">正在加载</block>
+        <block wx:elif="{{compliance && compliance.total > 0}}">
           已完成 {{compliance.completed}} / {{compliance.total}} 次
         </block>
-        <block wx:else>本周训练完成情况</block>
+        <block wx:elif="{{compliance && compliance.total === 0}}">暂无应完成的训练</block>
+        <block wx:else>暂无训练统计</block>
       </view>
     </view>
+    <progress wx:if="{{!complianceLoading && compliance && compliance.total > 0}}" percent="{{compliance.width}}"
+      stroke-width="5" border-radius="6" activeColor="#176b56" backgroundColor="#e4eee9" />
+  </view>
+
+  <!-- 快捷功能 -->
+  <view class="quick-actions">
+    <button class="quick-item" bindtap="goCalendar">
+      <text class="quick-icon">🗓️</text>
+      <text class="quick-text">训练日历</text>
+    </button>
+    <button class="quick-item" bindtap="goConsultation">
+      <text class="quick-icon">💬</text>
+      <text class="quick-text">在线咨询</text>
+    </button>
+    <button class="quick-item" bindtap="enableRemind">
+      <text class="quick-icon">🔔</text>
+      <text class="quick-text">训练提醒</text>
+    </button>
   </view>
 
   <!-- 今日训练任务 -->
-  <view class="section-title">今日训练任务</view>
+  <view class="tasks-heading">
+    <view class="section-title">今日训练任务</view>
+    <text class="task-count" wx:if="{{!tasksLoading && schedules.length}}">已完成 {{doneCount}} / {{schedules.length}}</text>
+  </view>
 
-  <block wx:if="{{loading}}">
-    <view class="empty">加载中...</view>
+  <block wx:if="{{tasksLoading}}">
+    <view class="card empty">正在加载训练任务…</view>
+  </block>
+  <block wx:elif="{{taskError}}">
+    <view class="card empty">{{taskError}}</view>
   </block>
   <block wx:elif="{{schedules.length === 0}}">
-    <view class="card empty">
-      <text class="empty-icon">🗓️</text>
-      今日暂无训练任务，好好休息～
-    </view>
+    <view class="card empty">今日暂无训练任务</view>
   </block>
   <block wx:else>
     <view class="card task-card" wx:for="{{schedules}}" wx:key="id">
@@ -46,13 +68,12 @@
         <text class="meta-item">{{item.sets}} 组 × {{item.reps}} 次</text>
         <text class="meta-item" wx:if="{{item.durationMin}}">{{item.durationMin}} 分钟</text>
         <text class="meta-item" wx:if="{{item.holdSeconds}}">保持 {{item.holdSeconds}}s</text>
-        <text class="meta-item" wx:if="{{item.remindTime}}">⏰ {{item.remindTime}}</text>
+        <text class="meta-item" wx:if="{{item.remindTime}}">提醒 {{item.remindTime}}</text>
       </view>
       <view class="task-actions" wx:if="{{item.status !== 'DONE'}}">
-        <button class="btn-ghost" bindtap="goTraining" data-id="{{item.id}}">▶ 跟练</button>
+        <button class="btn-ghost" bindtap="goTraining" data-id="{{item.id}}">开始跟练</button>
         <button class="btn-primary task-checkin-btn" bindtap="goCheckin" data-id="{{item.id}}">打卡</button>
       </view>
-      <view class="task-done" wx:else>✅ 已完成打卡</view>
     </view>
   </block>
 </view>

@@ -15,10 +15,13 @@ import org.springframework.web.bind.annotation.RestController;
 import com.rehab.common.Result;
 import com.rehab.dto.PlanCreateRequest;
 import com.rehab.dto.PlanDetailSaveRequest;
+import com.rehab.dto.PlanGoalRequest;
 import com.rehab.dto.ScheduleGenerateRequest;
 import com.rehab.entity.PlanDetail;
+import com.rehab.entity.PlanGoal;
 import com.rehab.entity.TreatmentPlan;
 import com.rehab.service.PlanService;
+import com.rehab.service.PlanGoalService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +32,7 @@ import lombok.RequiredArgsConstructor;
 public class PlanController {
 
     private final PlanService planService;
+    private final PlanGoalService goalService;
 
     @PostMapping
     public Result<TreatmentPlan> create(@Valid @RequestBody PlanCreateRequest req) {
@@ -59,6 +63,29 @@ public class PlanController {
     @PostMapping("/{id}/schedule")
     public Result<Integer> generateSchedule(@PathVariable Long id, @RequestBody ScheduleGenerateRequest req) {
         return Result.ok(planService.generateSchedule(id, req));
+    }
+
+    @GetMapping("/{id}/goals")
+    public Result<List<PlanGoal>> goals(@PathVariable Long id) {
+        return Result.ok(goalService.list(id));
+    }
+
+    @PostMapping("/{id}/goals")
+    public Result<PlanGoal> addGoal(@PathVariable Long id, @Valid @RequestBody PlanGoalRequest req) {
+        return Result.ok(goalService.create(id, req));
+    }
+
+    @PutMapping("/{id}/goals/{goalId}")
+    public Result<Void> updateGoal(@PathVariable Long id, @PathVariable Long goalId,
+            @Valid @RequestBody PlanGoalRequest req) {
+        goalService.update(id, goalId, req);
+        return Result.ok();
+    }
+
+    @DeleteMapping("/{id}/goals/{goalId}")
+    public Result<Void> deleteGoal(@PathVariable Long id, @PathVariable Long goalId) {
+        goalService.delete(id, goalId);
+        return Result.ok();
     }
 
     // ============ 跟练动作明细 (患者自助 / 管理端共用) ============

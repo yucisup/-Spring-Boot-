@@ -26,6 +26,22 @@
       </view>
     </view>
 
+    <view class="card" wx:if="{{plan}}">
+      <view class="card-title">阶段康复目标</view>
+      <view class="text-muted" wx:if="{{goalsLoading}}">正在加载…</view>
+      <view class="text-muted" wx:elif="{{goalsError}}">目标加载失败，请下拉刷新</view>
+      <view class="text-muted" wx:elif="{{!goals.length}}">暂无阶段目标</view>
+      <block wx:else>
+        <view class="phase-goal" wx:for="{{goals}}" wx:key="id">
+          <view class="row">
+            <text class="text-muted">第 {{item.stage}} 阶段 · {{item.targetDate}}</text>
+            <text class="tag {{item.status === 'ACHIEVED' ? 'tag-green' : item.status === 'NOT_ACHIEVED' ? 'tag-orange' : 'tag-gray'}}">{{item.statusLabel}}</text>
+          </view>
+          <view>{{item.description}}</view>
+        </view>
+      </block>
+    </view>
+
     <!-- 明细动作 -->
     <view class="section-title">
       <text class="flex-1">计划明细动作</text>

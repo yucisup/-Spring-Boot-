@@ -42,6 +42,10 @@ export const deleteTemplate = (id) => request.delete(`/templates/${id}`)
 export const createPlan = (data) => request.post('/plans', data)
 export const getPlans = (params) => request.get('/plans', { params })
 export const getPlan = (id) => request.get(`/plans/${id}`)
+export const getPlanGoals = (id) => request.get(`/plans/${id}/goals`)
+export const addPlanGoal = (id, data) => request.post(`/plans/${id}/goals`, data)
+export const updatePlanGoal = (id, goalId, data) => request.put(`/plans/${id}/goals/${goalId}`, data)
+export const deletePlanGoal = (id, goalId) => request.delete(`/plans/${id}/goals/${goalId}`)
 export const updatePlan = (id, data) => request.put(`/plans/${id}`, data)
 export const updatePlanStatus = (id, data) =>
   request.put(`/plans/${id}/status`, data)
@@ -50,6 +54,8 @@ export const generateSchedule = (id, data) =>
 export const getSchedules = (params) => request.get('/schedules', { params })
 export const updateScheduleStatus = (id, data) =>
   request.put(`/schedules/${id}/status`, data)
+export const getScheduleCalendar = (params) =>
+  request.get('/schedules/calendar', { params })
 
 // ============ 计划明细(跟练动作) 增删改 ============
 export const getPlanDetails = (planId) =>
@@ -100,6 +106,14 @@ export const createAdjustment = (data) => request.post('/adjustments', data)
 export const getAdjustments = (params) => request.get('/adjustments', { params })
 export const getAlerts = (params) => request.get('/alerts', { params })
 export const markAlertRead = (id) => request.put(`/alerts/${id}/read`)
+
+// ============ 医患消息 ============
+export const getMessageSummary = () => request.get('/messages/summary')
+export const getMessages = (patientId) =>
+  request.get('/messages', { params: { patientId } })
+export const sendMessage = (data) => request.post('/messages', data)
+export const markMessagesRead = (patientId) =>
+  request.put(`/messages/${patientId}/read`)
 
 // ============ 统计 ============
 export const getStatsOverview = () => request.get('/stats/overview')

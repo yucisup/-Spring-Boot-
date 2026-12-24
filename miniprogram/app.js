@@ -7,6 +7,7 @@
  *  - THERAPIST / ADMIN: 治疗师/管理员, 可切换"当前查看患者", 用于查看并维护该患者的计划
  */
 const request = require('./utils/request');
+const config = require('./utils/config');
 
 App({
   globalData: {
@@ -16,11 +17,12 @@ App({
     resolvingPatient: null
   },
 
-  onLaunch() {
-    // 恢复本地登录态
-    this.globalData.userInfo = wx.getStorageSync('userInfo') || null;
-    this.globalData.patient = wx.getStorageSync('patient') || null;
-    this.globalData.patientId = wx.getStorageSync('patientId') || null;
+  onLaunch({ path } = {}) {
+    // 彻底重开时重新登录，短暂切到后台由微信保留当前页面。
+    this.logout();
+    if (path && path !== 'pages/login/login') {
+      wx.reLaunch({ url: '/pages/login/login' });
+    }
   },
 
   /** 当前登录用户信息 */
@@ -70,10 +72,11 @@ App({
       return this.resolveManagerPatientId();
     }
 
-    const cached = wx.getStorageSync('patientId');
-    if (cached) {
-      this.globalData.patientId = cached;
-      return Promise.resolve(cached);
+    const cached = wx.getStorageSync('patient');
+    const userId = this.getUserInfo().id;
+    if (cached && cached.id && userId != null && String(cached.userId) === String(userId)) {
+      this.globalData.patientId = cached.id;
+      return Promise.resolve(cached.id);
     }
     return this.resolveFromApi(false);
   },
@@ -98,37 +101,43 @@ App({
       return this.globalData.resolvingPatient;
     }
 
-    const self = this;
     const userInfo = this.getUserInfo();
+    const token = wx.getStorageSync('token');
 
-    this.globalData.resolvingPatient = request
-      .get('/patients', {}, { showError: false })
+    const pending = request
+      .get('/patients', {}, { showError: false, timeout: config.STARTUP_TIMEOUT })
       .then((data) => {
+        if (this.globalData.resolvingPatient !== pending || wx.getStorageSync('token') !== token) {
+          throw new Error('UNAUTHORIZED');
+        }
         let patient = null;
         if (Array.isArray(data)) {
           patient = preferFirst
             ? data[0]
-            : data.find((p) => p && Number(p.userId) === Number(userInfo.id)) || data[0];
+            : data.find((p) => p && Number(p.userId) === Number(userInfo.id));
         } else if (data && Array.isArray(data.records)) {
           const records = data.records;
           patient = preferFirst
             ? records[0]
-            : records.find((p) => p && Number(p.userId) === Number(userInfo.id)) || records[0];
-        } else if (data && data.id && (data.userId || data.age !== undefined || data.diagnosis !== undefined)) {
+            : records.find((p) => p && Number(p.userId) === Number(userInfo.id));
+        } else if (data && data.id && (preferFirst || Number(data.userId) === Number(userInfo.id))) {
           patient = data;
         }
 
         if (patient && patient.id) {
-          self.setActivePatient(patient);
+          this.setActivePatient(patient);
           return patient.id;
         }
         throw new Error('未找到患者档案，请确认账号已建档');
       })
       .finally(() => {
-        self.globalData.resolvingPatient = null;
+        if (this.globalData.resolvingPatient === pending) {
+          this.globalData.resolvingPatient = null;
+        }
       });
 
-    return this.globalData.resolvingPatient;
+    this.globalData.resolvingPatient = pending;
+    return pending;
   },
 
   /** 清除登录态 */
@@ -141,5 +150,6 @@ App({
     this.globalData.userInfo = null;
     this.globalData.patient = null;
     this.globalData.patientId = null;
+    this.globalData.resolvingPatient = null;
   }
 });

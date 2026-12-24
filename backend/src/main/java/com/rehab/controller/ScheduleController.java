@@ -2,6 +2,7 @@ package com.rehab.controller;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -30,6 +31,13 @@ public class ScheduleController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @RequestParam(required = false) String status) {
         return Result.ok(scheduleService.list(patientId, date, status));
+    }
+
+    @GetMapping("/calendar")
+    public Result<List<Map<String, Object>>> calendar(@RequestParam(required = false) Long patientId,
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) Integer month) {
+        return Result.ok(scheduleService.calendar(patientId, year, month));
     }
 
     @PutMapping("/{id}/status")

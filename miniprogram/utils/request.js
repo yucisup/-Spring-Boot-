@@ -31,13 +31,7 @@ function buildUrl(url) {
  * 跳转登录页 (清除本地登录态)
  */
 function redirectToLogin() {
-  try {
-    wx.removeStorageSync('token');
-    wx.removeStorageSync('userInfo');
-    wx.removeStorageSync('patient');
-    wx.removeStorageSync('patientId');
-    wx.removeStorageSync('activePatient');
-  } catch (e) { /* ignore */ }
+  getApp().logout();
   wx.reLaunch({ url: '/pages/login/login' });
 }
 
@@ -52,7 +46,8 @@ function request(options) {
     data = {},
     header = {},
     needAuth = true,
-    showError = true
+    showError = true,
+    timeout = config.TIMEOUT
   } = options || {};
 
   const token = wx.getStorageSync('token');
@@ -70,17 +65,19 @@ function request(options) {
       method: method,
       data: data,
       header: finalHeader,
-      timeout: config.TIMEOUT,
+      timeout,
       success(res) {
         const status = res.statusCode;
         const body = res.data;
 
         // 未登录 / token 失效
-        if (status === 401) {
-          if (showError) {
-            wx.showToast({ title: '登录已过期，请重新登录', icon: 'none' });
+        if (needAuth && (status === 401 || (body && body.code === 401))) {
+          if (token === wx.getStorageSync('token')) {
+            if (showError) {
+              wx.showToast({ title: '登录已过期，请重新登录', icon: 'none' });
+            }
+            redirectToLogin();
           }
-          redirectToLogin();
           reject(new Error('UNAUTHORIZED'));
           return;
         }
@@ -110,7 +107,8 @@ function request(options) {
       },
       fail(err) {
         if (showError) {
-          wx.showToast({ title: '网络异常，请检查后端服务', icon: 'none' });
+          const message = err?.errMsg?.includes('timeout') ? '连接超时，请检查网络后重试' : '网络异常，请检查后端服务';
+          wx.showToast({ title: message, icon: 'none' });
         }
         reject(err);
       }

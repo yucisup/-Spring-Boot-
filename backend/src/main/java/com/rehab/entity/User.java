@@ -23,6 +23,8 @@ public class User {
     private String role;
     private Integer gender;
     private String avatar;
+    @JsonIgnore
+    private String openid;
     private Integer status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

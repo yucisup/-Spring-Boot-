@@ -3,6 +3,7 @@ package com.rehab.entity;
 import java.time.LocalDateTime;
 
 import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 
@@ -25,4 +26,11 @@ public class TrainingCheckIn {
     private String painType;
     private String note;
     private LocalDateTime createdAt;
+
+    /** 患者姓名(冗余展示) */
+    @TableField(exist = false)
+    private String patientName;
+    /** 动作名称(冗余展示) */
+    @TableField(exist = false)
+    private String actionName;
 }

@@ -21,6 +21,7 @@ public class AdjustmentService {
 
     private final PlanAdjustmentMapper adjustmentMapper;
     private final TreatmentPlanMapper planMapper;
+    private final PatientService patientService;
 
     @Transactional
     public PlanAdjustment create(AdjustmentRequest req) {
@@ -46,6 +47,16 @@ public class AdjustmentService {
         LambdaQueryWrapper<PlanAdjustment> qw = new LambdaQueryWrapper<>();
         qw.eq(planId != null, PlanAdjustment::getPlanId, planId);
         qw.orderByDesc(PlanAdjustment::getAdjustDate);
-        return adjustmentMapper.selectList(qw);
+        List<PlanAdjustment> records = adjustmentMapper.selectList(qw);
+        for (PlanAdjustment a : records) {
+            a.setPatientName(patientService.realName(a.getPatientId()));
+            if (a.getPlanId() != null) {
+                TreatmentPlan plan = planMapper.selectById(a.getPlanId());
+                if (plan != null) {
+                    a.setPlanName(plan.getName());
+                }
+            }
+        }
+        return records;
     }
 }

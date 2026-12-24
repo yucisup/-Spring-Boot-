@@ -23,6 +23,7 @@ import com.rehab.mapper.AssessmentItemMapper;
 import com.rehab.mapper.AssessmentRecordMapper;
 import com.rehab.mapper.AssessmentScaleMapper;
 import com.rehab.service.AssessmentService;
+import com.rehab.service.PatientService;
 import com.rehab.vo.ScoreResultVO;
 
 /**
@@ -52,7 +53,8 @@ class AssessmentServiceTest {
                         "[{\"label\":\"独立\",\"score\":20},{\"label\":\"帮助\",\"score\":10},{\"label\":\"依赖\",\"score\":0}]"));
         when(itemMapper.selectList(any(Wrapper.class))).thenReturn(items);
 
-        service = new AssessmentService(scaleMapper, itemMapper, recordMapper, new ObjectMapper());
+        service = new AssessmentService(scaleMapper, itemMapper, recordMapper, mock(PatientService.class),
+                new ObjectMapper());
     }
 
     private AssessmentItem buildItem(Long id, Long scaleId, String name, String type, String weight, String options) {

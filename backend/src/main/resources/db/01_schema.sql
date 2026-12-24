@@ -7,8 +7,10 @@ CREATE DATABASE IF NOT EXISTS `rehab` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8
 USE `rehab`;
 
 SET FOREIGN_KEY_CHECKS = 0;
+DROP TABLE IF EXISTS `message`;
 DROP TABLE IF EXISTS `alert`;
 DROP TABLE IF EXISTS `plan_adjustment`;
+DROP TABLE IF EXISTS `plan_goal`;
 DROP TABLE IF EXISTS `reassessment_record`;
 DROP TABLE IF EXISTS `pain_feedback`;
 DROP TABLE IF EXISTS `training_check_in`;
@@ -38,6 +40,7 @@ CREATE TABLE `sys_user` (
   `role`       VARCHAR(20)  NOT NULL DEFAULT 'PATIENT' COMMENT 'PATIENT/THERAPIST/ADMIN',
   `gender`     TINYINT      DEFAULT 0 COMMENT '0女 1男',
   `avatar`     VARCHAR(255) DEFAULT NULL COMMENT '头像地址',
+  `openid`     VARCHAR(64)  DEFAULT NULL COMMENT '微信 openid(订阅消息用)',
   `status`     TINYINT      DEFAULT 1 COMMENT '1启用 0禁用',
   `created_at` DATETIME     DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME     DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -314,6 +317,20 @@ CREATE TABLE `reassessment_record` (
   CONSTRAINT `fk_reassess_patient` FOREIGN KEY (`patient_id`) REFERENCES `patient` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='阶段复评';
 
+CREATE TABLE `plan_goal` (
+  `id`              BIGINT       NOT NULL AUTO_INCREMENT,
+  `plan_id`         BIGINT       NOT NULL,
+  `stage`           INT          NOT NULL,
+  `description`     VARCHAR(300) NOT NULL,
+  `target_date`     DATE         NOT NULL,
+  `status`          VARCHAR(20)  NOT NULL DEFAULT 'PENDING',
+  `reassessment_id` BIGINT       DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_plan_goal_order` (`plan_id`, `stage`, `target_date`),
+  CONSTRAINT `fk_goal_plan` FOREIGN KEY (`plan_id`) REFERENCES `treatment_plan` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_goal_reassessment` FOREIGN KEY (`reassessment_id`) REFERENCES `reassessment_record` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='阶段康复目标';
+
 -- ---------------------------------------------------------------------
 -- 16. 计划调整
 -- ---------------------------------------------------------------------
@@ -345,3 +362,19 @@ CREATE TABLE `alert` (
   KEY `idx_patient` (`patient_id`),
   KEY `idx_type` (`alert_type`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='预警';
+
+-- ---------------------------------------------------------------------
+-- 18. 医患消息 (患者与责任治疗师/管理员之间的会话)
+-- ---------------------------------------------------------------------
+CREATE TABLE `message` (
+  `id`          BIGINT        NOT NULL AUTO_INCREMENT,
+  `patient_id`  BIGINT        NOT NULL COMMENT '患者',
+  `sender_id`   BIGINT        NOT NULL COMMENT '发送人 sys_user.id',
+  `sender_role` VARCHAR(20)   NOT NULL COMMENT '发送人角色 PATIENT/THERAPIST/ADMIN',
+  `content`     VARCHAR(1000) NOT NULL COMMENT '消息内容',
+  `is_read`     TINYINT       DEFAULT 0 COMMENT '对方是否已读 1已读 0未读',
+  `created_at`  DATETIME      DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_patient` (`patient_id`),
+  CONSTRAINT `fk_msg_patient` FOREIGN KEY (`patient_id`) REFERENCES `patient` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='医患消息';

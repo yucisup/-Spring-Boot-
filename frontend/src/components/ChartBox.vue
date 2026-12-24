@@ -8,29 +8,33 @@ import * as echarts from 'echarts'
 
 const props = defineProps({
   option: { type: Object, required: true },
-  height: { type: String, default: '320px' }
+  height: { type: String, default: '320px' },
+  animateUpdates: Boolean
 })
 
 const chartRef = ref(null)
 let chart = null
+let observer = null
 
 function render() {
-  if (!chartRef.value) return
+  if (!chartRef.value?.clientWidth) return
   if (!chart) chart = echarts.init(chartRef.value)
-  chart.setOption(props.option, true)
+  chart.setOption(props.option, props.animateUpdates ? { replaceMerge: ['series'] } : { notMerge: true })
 }
 
 function resize() {
-  chart && chart.resize()
+  if (chart) chart.resize()
+  else render()
 }
 
 onMounted(() => {
   render()
-  window.addEventListener('resize', resize)
+  observer = new ResizeObserver(resize)
+  observer.observe(chartRef.value)
 })
 
 onBeforeUnmount(() => {
-  window.removeEventListener('resize', resize)
+  observer?.disconnect()
   if (chart) {
     chart.dispose()
     chart = null

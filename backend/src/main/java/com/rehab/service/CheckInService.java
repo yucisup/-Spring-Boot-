@@ -93,7 +93,11 @@ public class CheckInService {
             qw.le(TrainingCheckIn::getCheckInTime, end.plusDays(1).atStartOfDay());
         }
         qw.orderByDesc(TrainingCheckIn::getCheckInTime);
-        return checkInMapper.selectList(qw);
+        List<TrainingCheckIn> records = checkInMapper.selectList(qw);
+        for (TrainingCheckIn c : records) {
+            c.setPatientName(patientService.realName(c.getPatientId()));
+        }
+        return records;
     }
 
     public TrainingCheckIn get(Long id) {
@@ -101,6 +105,7 @@ public class CheckInService {
         if (c == null) {
             throw new BusinessException(404, "打卡记录不存在");
         }
+        c.setPatientName(patientService.realName(c.getPatientId()));
         return c;
     }
 
@@ -108,7 +113,11 @@ public class CheckInService {
         LambdaQueryWrapper<PainFeedback> qw = new LambdaQueryWrapper<>();
         qw.eq(patientId != null, PainFeedback::getPatientId, patientId);
         qw.orderByDesc(PainFeedback::getFeedbackTime);
-        return painFeedbackMapper.selectList(qw);
+        List<PainFeedback> records = painFeedbackMapper.selectList(qw);
+        for (PainFeedback f : records) {
+            f.setPatientName(patientService.realName(f.getPatientId()));
+        }
+        return records;
     }
 
 }

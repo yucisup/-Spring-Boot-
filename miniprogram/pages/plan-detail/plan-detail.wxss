@@ -280,3 +280,8 @@
   font-size: 24rpx;
   color: #9AA3B0;
 }
+.phase-goal + .phase-goal {
+  margin-top: 14rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx solid #e3e8e7;
+}

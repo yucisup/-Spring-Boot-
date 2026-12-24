@@ -3,8 +3,9 @@
  * 后端基址集中在此处维护, 所有请求通过 utils/request.js 统一发起
  */
 module.exports = {
-  // 后端服务基址 (本地联调默认; 上线前改为 https 域名并在小程序后台配置合法域名)
-  BASE_URL: 'http://10.63.133.198:8080',
+  // 本地联调用后端电脑当前的局域网 IP，真机须与电脑处在同一可互访的网络。
+  // 发布时改为 HTTPS 域名，并在小程序后台配置合法域名。
+  BASE_URL: 'http://192.168.15.90:8080',
 
   // API 前缀 (与后端基础路径 /api 对齐)
   API_PREFIX: '/api',
@@ -15,6 +16,11 @@ module.exports = {
 
   // 请求超时 (毫秒)
   TIMEOUT: 15000,
+  STARTUP_TIMEOUT: 8000,
+
+  // 微信订阅消息模板ID (需与后端 application.yml 的 rehab.wechat.template-id 一致)
+  // 留空时「开启训练提醒」会提示先配置
+  REMIND_TEMPLATE_ID: '',
 
   // 疼痛类型选项 (与 training_check_in.pain_type 取值对齐)
   PAIN_TYPES: ['无', '酸痛', '刺痛', '牵拉痛', '胀痛', '其他'],
